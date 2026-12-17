@@ -1,0 +1,178 @@
+{
+  "c003": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.16980546475691333,
+    "worst_tile": {
+      "x": 0,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.1986036364352075
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "144f053b9a34370b816fcea1e9b3803fa9a632541d776e537e9d60ee4c020518",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c001": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.19166964771284778,
+    "worst_tile": {
+      "x": 18,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.23542042386582884
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "b30cda8a1ade4e504dcb23a05cd621560316541115f588c637e478d450be93f0",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c008": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.08774489224130251,
+    "worst_tile": {
+      "x": 27,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.10224811001005805
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "08cf9121809feb6eb5077fecce189b53ff37ac520917bb4d1088daca6a0d114f",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c007": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.08774489224130251,
+    "worst_tile": {
+      "x": 27,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.10224811001005805
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "08cf9121809feb6eb5077fecce189b53ff37ac520917bb4d1088daca6a0d114f",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c005": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.12526305074901772,
+    "worst_tile": {
+      "x": 27,
+      "y": 9,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.142699370908034
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "91026342a20360078b068f0c1bddf23a15079e9eb9f23e0a9b5db6900f64dd8b",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c002": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.19166964771284778,
+    "worst_tile": {
+      "x": 18,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.23542042386582884
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "b30cda8a1ade4e504dcb23a05cd621560316541115f588c637e478d450be93f0",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c004": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.16980546475691333,
+    "worst_tile": {
+      "x": 0,
+      "y": 18,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.1986036364352075
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "144f053b9a34370b816fcea1e9b3803fa9a632541d776e537e9d60ee4c020518",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  },
+  "c006": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.12526305074901772,
+    "worst_tile": {
+      "x": 27,
+      "y": 9,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.142699370908034
+    },
+    "reference_pair_rmse": 0.057292277311040175,
+    "reference_noise_rmse": 0.028646138655520088,
+    "depth_shift_rmse": 0.0035653578017542467,
+    "sha256": {
+      "candidate": "91026342a20360078b068f0c1bddf23a15079e9eb9f23e0a9b5db6900f64dd8b",
+      "reference_a": "0fa16f6b2d176b1f2ca422fe8734c2079d2c4b465092965021583e0b0cfa2865",
+      "reference_b": "9091b38fc9f35ea9733bc28c6cb797b200e5ac97aa6c05e3f9b881a80228b1f2",
+      "deep": "a8cc54cada7647f7028abbd82a4c95ff121802345d3d6a45dc74f3b298bc54a9"
+    }
+  }
+}

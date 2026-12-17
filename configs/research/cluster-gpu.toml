@@ -1,0 +1,85 @@
+name = "MPI na dwóch węzłach z AMD i NVIDIA"
+
+[cluster]
+size = 2
+distinct_hosts = true
+
+[workload]
+algorithm = "path"
+scene = "../../scenes/benchmarks/bistro-interior.toml"
+width = 384
+height = 216
+seed = 514
+samples = [8, 32, 64]
+depths = [2, 5]
+reference_samples = 512
+reference_depth = 12
+reference_seed = 9086
+reference_threads = 4
+
+[measurement]
+repeats = 5
+warmup = 1
+batch = 1
+# One independent cumulative joule counter per host, if available.
+# sources = ["r0/wall:/meters/energy_j.txt", "r1/wall:/meters/energy_j.txt"]
+# For the energy experiment, configure all participating hosts (docs/energia.md).
+sources = []
+profile = "stock"
+save_linear = false
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.060
+keep = 9
+pilot_rows = 36
+pilot_repeats = 2
+order_seed = 747
+
+# These weights are initial hypotheses. Check device indices and calibrate first.
+[[plans]]
+name = "CPU r0"
+devices = [{ rank = 0, backend = "cpu", threads = 4 }]
+
+[[plans]]
+name = "CPU r1"
+devices = [{ rank = 1, backend = "cpu", threads = 4 }]
+
+[[plans]]
+name = "AMD r0"
+devices = [{ rank = 0, backend = "amd", index = 0, block = 256 }]
+
+[[plans]]
+name = "NVIDIA r1"
+devices = [{ rank = 1, backend = "cuda", index = 0, block = 256 }]
+
+[[plans]]
+name = "CPU i AMD na r0"
+devices = [
+    { rank = 0, backend = "cpu", threads = 4, weight = 1 },
+    { rank = 0, backend = "amd", index = 0, block = 256, weight = 4 },
+]
+
+[[plans]]
+name = "CPU i NVIDIA na r1"
+devices = [
+    { rank = 1, backend = "cpu", threads = 4, weight = 1 },
+    { rank = 1, backend = "cuda", index = 0, block = 256, weight = 4 },
+]
+
+[[plans]]
+name = "AMD r0 i NVIDIA r1 po równo"
+devices = [
+    { rank = 0, backend = "amd", index = 0, block = 256, weight = 1 },
+    { rank = 1, backend = "cuda", index = 0, block = 256, weight = 1 },
+]
+
+[[plans]]
+name = "CPU i GPU na obu węzłach"
+devices = [
+    { rank = 0, backend = "cpu", threads = 4, weight = 1 },
+    { rank = 0, backend = "amd", index = 0, block = 256, weight = 4 },
+    { rank = 1, backend = "cpu", threads = 4, weight = 1 },
+    { rank = 1, backend = "cuda", index = 0, block = 256, weight = 4 },
+]

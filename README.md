@@ -1,181 +1,80 @@
 # GFX Research HPC
 
-**Multi-objective optimization of distributed graphics workloads**
+**Multi-objective optimization of parallel rendering on heterogeneous HPC systems**
 
-Projekt służy do badania kosztu doboru parametrów algorytmu i podziału pracy między CPU i GPU przy ograniczeniu błędu. Korzysta z osobno instalowanej biblioteki [HIPHPCLib](https://github.com/Terrasil/hiphpclib). Moduł `gfxhpc` zawiera renderer, sceny, pomiary, strategie wyboru konfiguracji i raporty. Przykład erozji termicznej wykorzystuje komunikację między sąsiadami przez MPI.
+Jak dobrać liczbę próbek, głębokość ścieżek i podział pracy między CPU i GPU, żeby koszt strojenia nie przekreślił oszczędności? Projekt pozwala porównać czas i energię potrzebne do uzyskania obrazu przy ustalonym progu błędu. Decyzję można sprawdzić na pełnej klatce z niezależnym ziarnem losowym.
 
-[Sceny referencyjne](docs/katalog.md) · [Plan badań HPC](docs/badania.md) · [Lista eksperymentów](docs/plan.md) · [Klaster i Slurm](docs/klaster.md) · [Erozja terenu](docs/teren.md) · [Metodyka](docs/metodyka.md)
+Python odpowiada za doświadczenia, pomiary i MPI. C++17, HIP i CUDA realizują path tracing oraz ambient occlusion (AO). Osobna biblioteka [HIPHPCLib](https://github.com/Terrasil/hiphpclib) udostępnia wspólne mechanizmy wykonania i pomiarów. Sceny, algorytmy i hipotezy należą do tego projektu.
 
-## Uruchomienie
-
-Umieść katalogi `hiphpclib` i `gfx-research-hpc` obok siebie. W aktywnym środowisku Pythona 3.11 lub nowszego przejdź do katalogu `gfx-research-hpc` zawierającego `run.py`. Do renderowania na CPU potrzebujesz kompilatora C++17. Polecenia PowerShell pokazują instalację i pierwszą scenę dołączoną do źródeł.
-
-```powershell
-py -m pip install ../hiphpclib
-py run.py build cpu
-py run.py render scenes/platform.toml --samples 32 --out results/platform.png
-```
-
-Na Linuksie zamień `py` na `python3`. Jeśli aplikacja ma korzystać z lokalnych zmian w bibliotece, użyj instalacji edytowalnej `python -m pip install -e ../hiphpclib`. Na każdej maszynie zainstaluj tę samą kopię pakietu. Polecenia uruchamiaj z katalogu projektu. Wczytywanie danych geometrycznych i budowanie BVH wykonuje się poza pętlą renderowania.
+[Uruchomienie](#uruchomienie) · [Pomiary](examples/README.md) · [Protokół badań](docs/plan.md) · [Temat rozprawy](docs/rozprawa.md) · [Hipotezy i metodyka](docs/badania.md) · [Klaster i Slurm](docs/klaster.md)
 
 ## Sceny do badań
 
 | Intel New Sponza | Amazon Bistro Interior |
 | --- | --- |
-| ![Intel New Sponza](examples/benchmarks/sponza-intel.png) | ![Bistro Interior](examples/benchmarks/bistro-interior.png) |
-| NVIDIA Emerald Square | Amazon Bistro Exterior |
-| ![Emerald Square](examples/benchmarks/emerald-square.png) | ![Bistro Exterior](examples/benchmarks/bistro-exterior.png) |
+| ![Intel New Sponza](examples/benchmarks/sponza-intel.png) | ![Amazon Bistro Interior](examples/benchmarks/bistro-interior.png) |
+| **NVIDIA Emerald Square** | **Amazon Bistro Exterior** |
+| ![NVIDIA Emerald Square](examples/benchmarks/emerald-square.png) | ![Amazon Bistro Exterior](examples/benchmarks/bistro-exterior.png) |
+| **Subway R46 Platform · peron** | **Subway R46 Train · wnętrze wagonu** |
+| ![Peron przy wagonie R46](examples/benchmarks/subway-platform.png) | ![Wnętrze wagonu R46](examples/benchmarks/subway-train.png) |
 
-Powyższe kadry pochodzą z renderera projektu. Użyto wspólnego materiału rozproszonego i testowych świateł punktowych. [Autorzy, licencje i zmiany w modelach](docs/katalog.md) dotyczą również tych podglądów.
+Wszystkie podglądy powstały w tym rendererze na CPU przy 384 × 216 pikselach, 24 próbkach na piksel i limicie głębokości 3. Zastosowano wspólny materiał rozproszony bez tekstur. W obu ujęciach [metra R46](docs/subway.md) zmienia się tylko kamera. Sześć kadrów obejmuje cztery rodziny scen i pięć buforów geometrii. [Źródła, autorzy, licencje i zmiany w modelach](docs/katalog.md) dotyczą również tych podglądów.
 
-Do pierwszej konwersji potrzebujesz Blendera z dostępnymi importerami. Skrypt pobiera geometrię i noty licencyjne ze źródeł autorów. Możesz także rozpakować przygotowaną paczkę `gfx-hpc-scenes.zip` bezpośrednio w tym katalogu i przejść do drugiego polecenia. Klasyczna Sponza ma oddzielny profil pobierania.
+## Uruchomienie
 
-```powershell
-py tools/prepare.py sponza-intel
-py run.py render scenes/benchmarks/sponza-intel.toml --width 384 --height 216 --samples 24 --depth 3 --out results/sponza.png
-```
+Umieść katalogi `hiphpclib` i `gfx-research-hpc` obok siebie. Rozpakuj `gfx-hpc-scenes.zip` **w katalogu z plikiem `run.py`**. Jeśli masz już poprzedni komplet czterech widoków, wystarczy dołożyć `subway-r46.zip` w tym samym miejscu. Zasoby pozostają poza Git. [Katalog scen](docs/katalog.md) opisuje również konwersję ze źródeł.
 
-Dostępne są również `sponza`, `emerald-square`, `bistro-interior` i `bistro-exterior`. Profil `subway` wymaga własnego licencjonowanego eksportu. Poniżej znajduje się osobna scena **Platform**, w całości dostępna w repozytorium.
-
-![Autorski peron Platform](examples/platform.png)
-
-## Zależności i kod
-
-| Zadanie | Miejsce |
-| --- | --- |
-| Własny kadr, kamera, materiały i wybór urządzeń | [Sceny TOML i OBJ](docs/sceny.md) |
-| Duże modele statyczne, import i przygotowanie pamięci | [Katalog scen](docs/katalog.md), [konwerter](tools/README.md) |
-| Renderowanie CPU, HIP i CUDA | [Jądra renderera](native/render/README.md) |
-| Symulacja na tablicach NumPy | [Erozja termiczna](docs/teren.md) |
-| Pomiary energii | [Liczniki i ograniczenia](docs/energia.md) |
-
-## Renderowanie jednej sceny
-
-![Przykład path tracingu obiektów z plików OBJ](examples/gallery.png)
-
-Po zbudowaniu programu CPU możesz od razu wyrenderować obraz bez strojenia parametrów i bez obliczania dodatkowego obrazu referencyjnego. Na Windows użyj `py`, na Linuksie `python3`.
+W aktywnym środowisku Python 3.11 lub nowszym, z kompilatorem C++17, wykonaj poniższe polecenia w katalogu projektu. W systemie Linux zamień `py` na `python3`.
 
 ```powershell
+py -m pip install ../hiphpclib
 py run.py build cpu
-py run.py render scenes/gallery.toml --samples 32 --out results/gallery.png
+py -m experiments.catalog
+py run.py render assets/views/subway-platform.toml --width 384 --height 216 --samples 24 --depth 3 --seed 514 --out results/platform.png
+py run.py render assets/views/subway-train.toml --width 384 --height 216 --samples 24 --depth 3 --seed 514 --out results/train.png
 ```
 
-Ten sam obraz można obliczyć w Pythonie. Metoda `save` zapisuje podgląd PNG lub liniowe dane RGB32F, zależnie od rozszerzenia.
+`experiments.catalog` sprawdza sześć widoków i zwraca błąd przy braku zasobu. Domyślna lista nie zawiera modeli zastępczych. Do własnego ujęcia użyj [opisu scen i API](docs/sceny.md).
 
-```python
-from gfxhpc import render
-
-image = render("scenes/gallery.toml", width=640, height=360, samples=32)
-image.save("results/frame.png")
-```
-
-Zmień [kamerę i materiały](scenes/gallery.toml), wskaż własny model OBJ albo wybierz scenę wbudowaną `open`, `cluster` lub `corridor`. Do eksperymentu z wieloma ustawieniami użyj `py run.py run configs/gallery.toml --out results/grid-gallery`. W trybie rozproszonym ranga 0 odczytuje opis sceny i małe pliki OBJ. Duży plik binarny musi być dostępny na każdym węźle obliczeniowym. Każda ranga może obsługiwać własne urządzenia, a koordynator składa obraz i zapisuje wyniki.
-
-## Szybki test MPI na Linuksie
-
-Otwórz katalog z plikiem `run.py`. Przygotuj środowisko z dostępnym Open MPI i Pythonem, np. zgodnie z [instrukcją](docs/klaster.md). Poniższe polecenia wykonaj w aktywnym środowisku Pythona.
-
-```bash
-python -m pip install -r requirements-mpi.txt
-python run.py build cpu
-mpiexec -n 2 --bind-to none python -m gfxhpc.mpi doctor
-mpiexec -n 2 --bind-to none python -m gfxhpc.mpi verify configs/mpi.toml
-mpiexec -n 2 --bind-to none python -m gfxhpc.mpi run configs/mpi.toml --out results/mpi
-```
-
-Otwórz `results/mpi/report.html`. Przy uruchomieniu lokalnym raport powinien pokazać dwa procesy i jeden host. Dwa procesy dają możliwość przetestowania komunikacji i składania obrazu. Do zmierzenia skalowania między serwerami potrzebujesz oddzielnych maszyn.
-
-## Dwa komputery
-
-Wykonaj instalację na obu maszynach, przygotuj plik `deploy/hosts` według [wzoru](deploy/hosts.example) i zapewnij zgodne wersje Open MPI. W przykładzie na obu maszynach projekt i interpreter mają te same ścieżki bezwzględne. Wykonaj w Bash na maszynie startowej.
-
-```bash
-cluster=(mpiexec -n 2 --hostfile deploy/hosts --map-by ppr:1:node --bind-to none --wdir "$PWD")
-mpi_command=("${cluster[@]}" "$PWD/.venv/bin/python" -m gfxhpc.mpi)
-"${mpi_command[@]}" doctor
-"${mpi_command[@]}" verify configs/mpi_hosts.toml
-"${mpi_command[@]}" calibrate configs/mpi_hosts.toml
-"${mpi_command[@]}" run configs/mpi_hosts.toml --out results/cluster
-```
-
-Na klastrze zarządzanym przez Slurm przykładowe zgłoszenie to `sbatch deploy/slurm.sh`. Wybierz ustawienia konta, modułów i partycji odpowiednie dla ośrodka. Podczas pracy przez MPI używaj punktu wejścia `python -m gfxhpc.mpi`. Uruchomienie wielu niezależnych kopii `run.py` mogłoby prowadzić do jednoczesnego zapisu tych samych plików.
-
-| Konfiguracja | Rangi | Zastosowanie |
-| --- | ---: | --- |
-| `configs/mpi.toml` | 2 | Krótki test śledzenia ścieżek, jeden lub dwa hosty |
-| `configs/mpi_hosts.toml` | 2 | Ten sam eksperyment z wymuszeniem różnych nazw hostów |
-| `configs/mpi_gallery.toml` | 2 | Scena z plików OBJ i 16 konfiguracji path tracingu |
-| `configs/mpi3.toml` | 3 | AO, nierówny podział wierszy i wariant z koordynatorem bez pracy renderującej |
-| `configs/mpi_mixed.toml` | 2 | CPU i AMD na pierwszym hoście, CPU i NVIDIA na drugim |
-| `configs/demo.toml`, `configs/ao.toml`, `configs/mixed.toml` | 1 | Uruchomienia lokalne z pominięciem MPI albo punkt odniesienia z jedną rangą MPI |
-
-## Sterowanie z Pythona
-
-Przykład w [examples/mpi_api.py](examples/mpi_api.py) pokazuje sprawdzenie poprawności, pomiar i wybór najszybszego dopuszczalnego planu. Uruchom go przez `mpiexec -n 2 --bind-to none python -m examples.mpi_api`. Funkcja przekazana do `launch` wykonuje się tylko na randze 0. Pozostałe procesy odbierają polecenia. Wystarczy wywołać `run(config, directory, session=session)`, przekazując ścieżkę typu `pathlib.Path`.
-
-Przeszukanie pełne, wybór losowy, obliczenia częściowe i transfer z poprzedniej sceny działają również przez MPI. Porównanie całej serii uruchomisz jednym poleceniem.
-
-```bash
-mpiexec -n 2 --bind-to none python -m gfxhpc.mpi study configs/mpi.toml --seeds 11 22 33 --out results/series
-```
-
-## Testy i zakres weryfikacji
-
-Sprawdzono CPU na Linuksie, w tym 2 i 3 rangi Open MPI, TCP na interfejsie lokalnym oraz oddzielne katalogi projektu. Szczegóły są w [wynikach testów](examples/README.md). CUDA została skompilowana dla sm_86. Nie przeprowadzono pomiarów między fizycznymi serwerami, testów działającego GPU, sprzętowych pomiarów energii ani testów przez Slurm i na Windows. Kompilację HIP trzeba sprawdzić w odpowiednim SDK.
-
-Po zbudowaniu programu CPU uruchom testy. Druga komenda sprawdza uruchomienie procesów MPI, błędną liczbę procesów, brak urządzenia u innej rangi oraz składanie pełnych i częściowych obrazów. Trzecia sprawdza erozję termiczną na różnych podziałach mapy i wymaga NumPy. Zmienna MPIEXEC_FLAGS w przykładzie dotyczy Open MPI na jednej maszynie.
-
-```bash
-python run.py test
-MPIEXEC_FLAGS="--bind-to none --oversubscribe" python tests/mpi_smoke.py
-MPIEXEC_FLAGS="--bind-to none --oversubscribe" python tests/mpi_terrain.py
-```
-
-## Tryb lokalny bez MPI
-
-Rozpakuj archiwum. W katalogu zawierającym `run.py` otwórz terminal. Zainstaluj HIPHPCLib zgodnie z opisem na początku strony. Polecam CMake 3.18 lub nowszy oraz Ninja. Przy braku CMake skrypt użyje `g++` z PATH lub kompilatora zgodnego z GCC ze zmiennej `CXX`.
-
-Na Windows z MinGW uruchom poniższe polecenia w PowerShell. Jeśli masz kilka wersji Pythona, użyj np. `py -3.13` zamiast `py`. Gdy Ninja jest w PATH, a CMake domyślnie wybiera inny kompilator, przed pierwszą konfiguracją możesz ustawić `$env:CMAKE_GENERATOR = "Ninja"` i `$env:CXX = "g++"`.
+## Pierwsze doświadczenie na CPU
 
 ```powershell
-py run.py demo
 py run.py test
-py run.py doctor
-py run.py verify configs/demo.toml --references
+py -m experiments.measure --seeds 514 515 --out results/smoke
+py -m experiments.replay results/smoke --budget-ms 2000 --max-rmse 0.20 --fixed c004 --draws 10 --out results/decisions
+py -m experiments.live --view bistro-interior --policy pilot --max-rmse 0.20 --out results/live
 ```
 
-Na Linuksie użyj tych samych poleceń z `python3` zamiast `py`. W CLion otwórz główny katalog jako projekt CMake. Domyślna ścieżka używana przez koordynator to `build/bin`. Dla osobnego profilu IDE ustaw katalog budowania na `build` albo buduj przez `run.py`.
-
-* `demo` kompiluje CPU i bada 12 konfiguracji. Na końcu wypisuje lokalizację raportu HTML. Raport działa lokalnie razem z plikami w katalogu wyników.
-* `test` buduje CPU, uruchamia CTest przy aktywnym BUILD_TESTING i testy Pythona. W trybie bez CMake wykonuje testy Pythona, w tym testy integracyjne C++.
-* `doctor` wyświetla skompilowane programy, dostępne urządzenia i możliwe źródła energii. Ostrzeżenie o braku NVML nie blokuje CPU.
-* `verify` porównuje każdy plan z CPU na identycznych próbkach obrazu pełnego i częściowego. Opcja `--references` osobno mierzy rozbieżność niezależnych wzorców i wpływ zwiększenia głębokości. Polecenie nie zatwierdza automatycznie jakości wzorca.
-
-## Pierwsze porównanie strategii
-
-Po zbudowaniu CPU możesz wykonać tylko jeden eksperyment lub całą serię. Polecenia `run` i `study` wymagają nowego katalogu wyników. Zabezpiecza to dane z poprzednich uruchomień.
+Do krótkiego sprawdzenia dodaj `--views subway-platform subway-train --algorithms path` do polecenia `measure`. Każdy przebieg wymaga nowego katalogu wyjściowego. [Profil kontrolny](configs/research/smoke.toml) celowo używa tylko 48 × 27 pikseli. Odtworzenie samych decyzji z dołączonych wyników jest możliwe bez modeli i bez ponownego renderowania.
 
 ```powershell
-py run.py run configs/demo.toml --out results/grid
-py run.py run configs/demo.toml --strategy pilot --out results/pilot
-py run.py compare results/grid results/pilot
-py run.py run configs/ao.toml --out results/ao
+py -m experiments.replay examples/pilot --budget-ms 2000 --max-rmse 0.20 --fixed c004 --draws 10 --out results/replay
 ```
 
-Seria poniżej uruchamia pełne przeszukanie dla sceny źródłowej `open`, po czym w losowej kolejności wykonuje cztery strategie dla docelowej sceny `corridor`. Zapisuje porównania w `comparisons.csv` i mediany po ziarnach w `medians.csv`.
-
-```powershell
-py study.py configs/demo.toml --source open --seeds 514 1729 2903 --out results/study
-```
-
-| Strategia | Jak wybiera konfiguracje do pełnego pomiaru |
+| Moduł | Co sprawdza |
 | --- | --- |
-| `grid` | Sprawdza każdą kombinację liczby próbek, głębokości i planu urządzeń. |
-| `random` | Losuje bez zwracania `keep` konfiguracji. |
-| `pilot` | Mierzy wszystkie konfiguracje na tym samym podzbiorze wierszy i wybiera `keep` kandydatów według progu błędu i kolejnych frontów Pareto. |
-| `transfer` | Stosuje ten sam wybór do pełnych wyników z innej sceny. Konfiguracje weryfikuje na nowej scenie. |
+| [measure](experiments/measure.py) | Klatka i wybrane wiersze, osobne referencje do strojenia i audytu, czas oraz opcjonalne odczyty energii |
+| [replay](experiments/replay.py) | Wybór przy limicie sekund lub dżuli, porażki, transfer, fronty Pareto i liczba użyć planu potrzebna do odzyskania kosztu prób |
+| [live](experiments/live.py) | Pojedyncze wykonanie od otwarcia okna pomiarowego po wybór i zapis obrazu, opcjonalne oczekiwanie do terminu |
+| [validation](experiments/validation.py) | Porównanie różnych podziałów pracy z CPU przy identycznych próbkach, dla pełnego obrazu i części wierszy |
+| [scaling](experiments/scaling.py) | Skalowanie silne i słabe względem liczby próbek, czas zbierania danych i nierównowaga pracy |
+| [audit](tools/audit.py) | Błąd całej klatki i najgorszego kafla, szum referencji i zmiana wyniku po zwiększeniu głębokości |
 
-Przy pojedynczym uruchomieniu transferu podaj katalog źródłowy, np. `py run.py run configs/demo.toml --strategy transfer --prior results/open --out results/transfer`. Wcześniej zbuduj go poleceniem `py run.py run configs/demo.toml --scene open --out results/open`. Polecenie `--seed` zmienia ziarno obrazu. Strategia `transfer` wymaga zgodności ustawień i środowiska z wyjątkiem sceny i ustawień wyszukiwania. Koszt poprzednich badań jest wykazany osobno w manifeście.
+## Praca rozproszona
+
+Przygotuj zgodne środowiska MPI, Pythona, bibliotekę, binaria urządzeń i bufory na wszystkich węzłach. Poniżej test dwóch procesów na jednym komputerze z Open MPI.
+
+```bash
+python3 -m pip install -r requirements-mpi.txt
+mpiexec -n 2 --bind-to none python3 -m experiments.validation --out results/validation
+mpiexec -n 2 --bind-to none python3 -m experiments.measure --mpi --profile configs/research/mpi-check.toml --views subway-train --algorithms path --out results/mpi
+```
+
+Przykłady na odrębne węzły zawierają [profil CPU](configs/research/cluster-cpu.toml) i [profil AMD oraz NVIDIA](configs/research/cluster-gpu.toml). Wymuszają różne hosty. Sprawdź [uruchomienie na klastrze](docs/klaster.md), [skalowanie](docs/skalowanie.md) oraz [pomiar energii](docs/energia.md). Oddzielny [przykład erozji termicznej](docs/teren.md) służy do badania wymiany brzegów.
+
+## Co obejmują wyniki
+
+W [przykładach](examples/README.md) są surowe pomiary na CPU, walidacja MPI na jednym hoście i odtworzenie decyzji przy zadanym budżecie. Brak licznika daje `null`. Polecenia `measure` i `live` z opcją `--require-energy` odrzucają profil bez źródeł energii. Przed badaniem na GPU i na wielu fizycznych węzłach trzeba zweryfikować konfigurację sprzętu i liczników.
 
 ## AMD, NVIDIA i obie karty jednocześnie
 
@@ -192,9 +91,9 @@ Na Windows dla `nvcc` wybierz konsolę deweloperską z odpowiednim kompilatorem 
 
 ```powershell
 py run.py doctor
-py run.py verify configs/mixed.toml
-py run.py calibrate configs/mixed.toml
-py run.py run configs/mixed.toml --strategy pilot --out results/mixed
+py run.py verify configs/research/workstation.toml
+py run.py calibrate configs/research/workstation.toml
+py run.py run configs/research/workstation.toml --strategy pilot --out results/mixed
 ```
 
 1. Sprawdź model, numer urządzenia i adres PCI. Każda platforma numeruje swoje urządzenia niezależnie. Jeżeli wybierzesz HIP dla NVIDIA, w swoim TOML zamień wszystkie wystąpienia `backend = "cuda"` na `backend = "nvidia"`.

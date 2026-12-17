@@ -1,38 +1,86 @@
-# Plan badań rozproszonych z GFX Research HPC
+# Protokół doświadczeń
 
-Szczegóły protokołu, podziału danych, miar i hipotez zawiera [plan badania HPC](badania.md).
+Pytanie główne dotyczy kosztu uzyskania poprawnego obrazu. Czy krótkie próby i doświadczenie z poprzednich zadań pozwalają oszczędzić czas i energię po doliczeniu kosztu decyzji? Punkt wyjścia stanowią [hipotezy H1, H2 i H3](rozprawa.md) oraz [plan wnioskowania](badania.md). Wszystkie progi w dołączonych konfiguracjach mają charakter pilotażowy.
 
-## Pytanie badawcze
+## Kolejność prac
 
-Kiedy zwiększenie liczby węzłów skraca czas przygotowania obrazu o zadanej dokładności na tyle, że rekompensuje koszt komunikacji, dodatkową energię i koszt poszukiwania odpowiedniej konfiguracji?
-
-Zacznij od gotowego path tracingu. Scena `open` pozwala ocenić narzut najprostszego przypadku, `corridor` pokazuje wpływ odbić, a [galeria OBJ](../scenes/gallery.toml) wprowadza trójkąty, BVH i emitery. Ustal parametry kamery i zachowaj jedną własną scenę wyłącznie do końcowej oceny transferu. Przy pomiarach wydajności i energii w pierwszej kolejności utrzymuj stałą liczbę próbek i odbić. Zmieniając liczbę urządzeń oraz jakość równocześnie, trudno rozpoznać, skąd wynika przyspieszenie.
-
-## Pierwsze eksperymenty
-
-| Kolejność | Do wykonania | Wynik do zachowania |
+| Etap | Czynność | Warunek przejścia dalej |
 | --- | --- | --- |
-| 1 | Uruchomić `doctor` i `verify` dla dwóch rang na jednym komputerze, następnie na dwóch fizycznych serwerach. | Wersje oprogramowania, nazwy węzłów, identyfikatory PCI, zgodność bitowa, RMSE i przydziały wierszy. |
-| 2 | Na dwóch węzłach wykonać profil CPU z planami ranga 0, ranga 1, oba węzły po równo i w proporcji 1 do 2. | Mediana czasu oraz MAD, czas zbierania RGB, ilość przesłanych danych i rozrzut czasów urządzeń. |
-| 3 | Wyznaczyć udziały z pomiarów osobnych urządzeń przez `calibrate`. Dodać plan z proponowanymi wagami i sąsiednie warianty. | Porównanie podziału równego i proporcjonalnego z najlepszym pojedynczym węzłem w tych samych warunkach MPI. |
-| 4 | Powtórzyć dla GPU na każdym węźle osobno, obu GPU, lokalnego CPU z GPU i wszystkich urządzeń. | Zakresy wielkości obrazu i liczby próbek, przy których dodatkowy węzeł pomaga lub przeszkadza. |
-| 5 | Uruchomić liczniki na wszystkich węzłach. Wyznaczyć energię partii i energię na obraz. | Front Pareto czasu i energii przy ustalonym progu błędu. Oddzielny bilans dla całego strojenia przy użyciu miernika zewnętrznego. |
-| 6 | Zmienić liczbę próbek i odbić, przeprowadzić serię `study` dla wielu ziaren i różnych scen źródłowych. | Koszt selekcji, odsetek spełnienia progu, strata względem pełnej siatki, pokrycie frontu, przypadki ujemnego transferu. |
+| 1. Dane | Sprawdzić `python -m experiments.catalog`, podglądy, licencje i zgodność skrótów z [metryką](../examples/benchmarks/catalog.json). | Sześć różnych widoków. Obie kamery R46 widzą ten sam model przy tych samych światłach. |
+| 2. Poprawność | Uruchomić testy CPU, weryfikację MPI, później oba GPU i plany mieszane. Na każdej maszynie sprawdzić urządzenia przez `run.py doctor`. | Zgodność z CPU przy identycznej pracy. Raportować błędy również dla fragmentów obrazu. |
+| 3. Wzorzec | Zwiększać liczbę próbek i głębokość niezależnie. Obliczyć dwa wzorce z różnymi ziarnami i trzeci o większej głębokości. | Błąd wzorca wyraźnie poniżej ustalonej tolerancji jakości, globalnie i w najtrudniejszych obszarach. |
+| 4. Kalibracja | Osobno zmierzyć CPU, AMD, NVIDIA i koszty uruchomienia. Sprawdzić RAPL, liczniki GPU lub miernik całego hosta przy spoczynku i obciążeniu. | Odczyty obejmują identyczne domeny we wszystkich planach, a próby są dłuższe od rozdzielczości licznika. |
+| 5. H3 | Przy stałych próbkach i głębokości porównać urządzenia osobno, udziały równe, proporcje po kalibracji oraz podział uwzględniający komunikację. | Oddzielna seria na jednej maszynie i na odrębnych węzłach. Zachować czas najwolniejszego urządzenia, koszty zebrania i energię alokacji. |
+| 6. H1 i H2 | Zmieniać próbki, głębokość i plany. Porównać strategie przy równym limicie czasu, następnie przy równym limicie energii. | Osobne dane do selekcji i audytu. Rejestrować również brak wyboru, przekroczenie czasu i naruszenia jakości. |
+| 7. Opłacalność | Zmierzyć rzeczywistą realizację decyzji dla jednego obrazu i dla serii. Porównać minimalny koszt i koszty uwzględniające historię. | Wyniki z wielu niezależnych alokacji i odłożonych rodzin. Przed badaniem końcowym zamrozić kod i progi. |
 
-### Jak oddzielić koszt komunikacji od obliczeń
+## Kontrola poprawności
 
-Przy stałej rozdzielczości zwiększaj liczbę próbek na piksel. Zmieni się koszt obliczeń, a liczba bajtów wynikowego RGB pozostanie stała przy tym samym podziale wierszy. W osobnej serii zwiększaj rozdzielczość przy stałych parametrach algorytmu. Między seriami kontroluj liczbę urządzeń, plan przydziału wierszy, temperatury, przypisanie rdzeni i obciążenie sieci. Wykresy czasu zbierania i udziału tego czasu w całej próbie pokażą, kiedy koordynator zaczyna ograniczać skalowanie.
+```bash
+python run.py test
+mpiexec -n 2 python -m experiments.validation --out results/verify
+mpiexec -n 2 python -m experiments.validation --profile configs/research/cluster-cpu.toml --out results/verify-cluster
+```
 
-Wyznacz czas odniesienia jako minimum z median dla osobnych węzłów przy identycznej jakości. Przyspieszenie to iloraz czasu odniesienia i czasu wspólnego wykonania. Dla sprzętu heterogenicznego podaj także stosunek zaobserwowanej przepustowości do sumy przepustowości urządzeń mierzonych osobno. Wynik opisz razem z informacją, które warianty uwzględniają transfer obrazu do rangi 0. Bez tego porównanie może faworyzować sprzęt lokalny.
+Drugie polecenie sprawdza po cztery plany w [profilach widoków](../configs/benchmarks/subway-train.toml). Trzecie wymaga dwóch różnych hostów. Na klastrze użyj [właściwego uruchamiania](klaster.md). Dla lokalnej stacji AMD i NVIDIA rozpocznij od `python run.py verify configs/research/workstation.toml`. Pozostaw niezależne tolerancje dla zgodności implementacji przy tym samym ziarnie i jakości estymatora względem wzorca.
 
-### Co wymaga opracowania po pomiarach bazowych
+## Pomiar i niezależny audyt
 
-1. **Adaptacyjny rozdział pracy.** Obecna implementacja rozdziela wiersze według stałych wag. Porównaj ją z kolejką kafli obsługiwaną przez wolne urządzenia. Dobieraj rozmiar kafla do kosztu komunikacji i zróżnicowania sceny. Pilnuj globalnych współrzędnych pikseli i próbek.
-2. **Bezpieczny transfer ustawień.** Wykorzystaj krótką próbę kontrolną na scenie docelowej do oceny, czy ranking ze sceny źródłowej pozostaje użyteczny. Porównaj transfer, próbę częściową oraz ich połączenie przy jednakowym budżecie strojenia. Zostaw oddzielne sceny i ziarna na ocenę końcową.
-3. **Jakość bez pełnego wzorca w trakcie strojenia.** Obecna wersja tworzy wzorzec na CPU rangi 0. Zmierz jego koszt. Dla jednorazowego zadania może pochłonąć całą oszczędność. Zbadaj ocenę niepewności na wybranych fragmentach obrazu, zachowując dokładny wzorzec do niezależnego audytu.
-4. **Strategie mocy.** Profile sprzętowe są obecnie etykietami. Po ustabilizowaniu pomiarów dodaj kontrolowane zmiany limitów oraz odtwarzanie ustawień. Dla race-to-idle i pace-to-idle porównuj energię aż do wspólnego terminu, wliczając okres bezczynności szybszych węzłów.
-5. **Większe sceny i inne zadania.** Najpierw przygotuj scenę z silnie nierównomiernym kosztem promieni. Zmierz osobno odczyt OBJ, przesłanie geometrii oraz budowę BVH. Jako drugi typ zadania przygotuj np. wyznaczanie widoczności dla niezależnych komórek przestrzeni przez `hiphpclib.map_tasks`. Porównaj koszty przesyłania wyników dla obu algorytmów. Osobno zaplanuj porównanie z CUDAMPILIB na zgodnym sprzęcie NVIDIA.
+```bash
+python -m experiments.measure --profile configs/research/smoke.toml --seeds 514 515 --out results/pilot
+python -m experiments.replay results/pilot --max-rmse 0.20 --budget-ms 2000 --fixed c004 --draws 10 --out results/time
+python -m experiments.overview results/time --out results/time/overview.csv
+```
 
-## Co pokazać promotorowi
+W `measure` dodaj `--views` i listę identyfikatorów lub `--algorithms path` dla wybranego podzbioru. W MPI użyj `mpiexec -n 2 python -m experiments.measure --mpi --profile configs/research/mpi-check.toml --out results/distributed`. Skala profilu stacji roboczej jest dużo większa. Najpierw sprawdź pamięć i czas jednego kadru.
 
-Przygotuj wykres czasu względem liczby próbek dla jednego i dwóch węzłów, wykres energii względem czasu dla konfiguracji spełniających próg jakości oraz jeden przykład, w którym transfer ustawień zawiódł. Na tym etapie warto ustalić dostęp do serwerów, liczników i właściwej wersji CUDAMPILIB. Materiał z jednego hosta sprawdza poprawność środowiska. Wnioski o skalowaniu sieciowym wymagają pomiarów na kilku fizycznych hostach.
+1. Każdy blok ma oddzielne ziarna strojenia, wzorca do wyboru, renderu testowego i dwóch wzorców audytowych. Dla wzorca o większej głębokości używa się ziarna pierwszego wzorca audytowego. To porównanie kontrolne. Dobór parametrów nie ma dostępu do wyników testowych.
+2. Po rozgrzewce mierzone są fragmenty, pełna siatka i weryfikacja. W tych fazach losowana jest kolejność kandydatów w powtórzeniu. Kolejność faz pozostaje stała, więc w pomiarze końcowym trzeba dodatkowo przeplatać niezależne wykonania metod. `pilot` losuje wiersz w każdym z rozłącznych pasów i wykorzystuje osobny wzorzec obejmujący te wiersze.
+3. `trials.csv` przechowuje surowe czasy, ziarna, przydziały i skróty. `measurements.json` rozróżnia medianę na obraz i sumę kosztów partii. `settings.json` przechowuje konfigurację, środowisko i sumy kontrolne. `audit.json` zawiera [błędy liniowego RGB](audyt.md). Przy `save_linear = true` zachowywane są także pełne obrazy testowe. Wzorce są zapisywane zawsze.
+4. Najlepszy wariant wśród przebadanych dopuszczalnych konfiguracji z testu jest punktem odniesienia wyłącznie po wyborze. Jeżeli nie ma poprawnego planu, pozostaw wynik pusty. Raportuj błąd globalny, najgorszy kafel, szum referencji i różnicę po zwiększeniu głębokości. Porównuj oddzielnie AO i path tracing.
+
+## Strategie w odtwarzaniu pomiarów
+
+| Nazwa | Reguła |
+| --- | --- |
+| `fixed` | Ustalony z góry identyfikator. Bez kosztu strojenia nowego zadania. |
+| `random-full` | Pełny wzorzec i pełne próby w losowej kolejności do wyczerpania budżetu. |
+| `pilot` | Częściowy wzorzec i próby w tej samej kolejności, ograniczone do wybranych wierszy. |
+| `transfer` | Bez dodatkowych prób używa najlepszego dopuszczalnego planu ze źródła. Nie wybiera niczego, gdy brak takiego planu. |
+| `checked-transfer` | Sprawdza plan ze źródła na części celu i porównuje z dwoma innymi. Kończy wcześniej, jeśli po trzech obserwacjach plan ze źródła jest najlepszy wśród dopuszczalnych. W pozostałych przypadkach kontynuuje do limitu lub końca listy. Zwraca najlepszy dopuszczalny z poznanych planów. |
+| `grid-unbounded` | Cała siatka strojenia bez limitu, osobna baza porównawcza. |
+
+Wybór minimalizuje czas albo energię przy zadanym progu RMSE. W razie remisu decyduje identyfikator. `replay` porównuje zmierzone **partie**, w tym koszt wzorca do selekcji. Próba wykraczająca poza budżet wyczerpuje go bez ujawnienia wyniku. Drugiej jednostki kosztu nie można wtedy odtworzyć. Rozgrzewka, start procesu, budowa BVH, przygotowanie i samo działanie selektora nie wchodzą do tego limitu. Brak planu (`no_selection`) i przekroczenie progu (`quality_failure`) są oddzielnymi wynikami. Liczba losowań kolejności nie zwiększa liczby niezależnych pomiarów.
+
+`decisions.csv` podaje też koszt pozyskania pełnej historii, stratę względną na teście i próg opłacalności względem planu stałego. Próg jest najmniejszą dodatnią liczbą wykonań, dla której oszczędność przewyższa koszt prób, przy gotowej historii i dwóch dopuszczalnych planach. Wariant z budową historii wymaga dodania `history_ms` lub `history_j`. `overview` grupuje wyniki osobno według ziarna, algorytmu, celu, rodzaju transferu i strategii. Mediana kosztu obejmuje tylko próby zakończone sukcesem i znika przy niepełnych kosztach. Oceniaj ją wraz z liczebnościami porażek.
+
+`fronts.json` zawiera front czasu i błędu, a po podłączeniu liczników również czasu i energii przy zadanej jakości, czasu i przybliżonej średniej mocy oraz czasu, energii i błędu. Warunki pomiaru dla porównywanych źródeł i celów muszą być zgodne. Cztery pary wewnątrz rodzin i 26 par między rodzinami analizuj osobno. Przy walidacji na odłożonej rodzinie usuń wszystkie jej widoki z historii i strojenia parametrów metody.
+
+## Rzeczywisty koszt decyzji i energia
+
+```bash
+python -m experiments.live --view bistro-interior --policy fixed --fixed c008 --max-rmse 0.20 --out results/fixed
+python -m experiments.live --view bistro-interior --policy pilot --max-rmse 0.20 --out results/pilot-live
+python -m experiments.live --view bistro-interior --policy grid --max-rmse 0.20 --out results/grid
+python -m tools.audit results/pilot-live/output.rgb32f results/pilot/514/path/bistro-interior/audit_a.rgb32f results/pilot/514/path/bistro-interior/audit_b.rgb32f --deep results/pilot/514/path/bistro-interior/deep.rgb32f --width 48 --height 27 --tile 9 --out results/pilot-live/audit.json
+```
+
+`live` obejmuje utworzenie procesów roboczych, zainicjowanie urządzeń, wybór i zapis obrazu. Interpreter, uruchomienie MPI i wczytanie opisu sceny następują przed otwarciem okna. `completion_s` mierzy czas do zapisu wyniku, a `windows` obejmuje także sprzątanie i opcjonalne oczekiwanie. Rozpoczęcie i zakończenie odczytów na węzłach wiąże się z opóźnieniem komunikacji. `rendered` potwierdza uzyskanie obrazu, jakość ocenia osobny audyt. Identyczność kadru, profilu i ziaren trzeba sprawdzić przed porównaniem plików RGB32F. Wykonanie transferu z pełnym pomiarem okna oraz adaptacyjne sterowanie zegarami pozostają do implementacji.
+
+Po skonfigurowaniu [liczników](energia.md) dla wszystkich urządzeń lub całych hostów użyj poniższego schematu. Skopiuj profil obok oryginału, uzupełnij `sources`, zachowaj poprawne względne ścieżki i ustaw `batch = 1` dla `live`. Poniższe 100 J, 0,06 i 30 s to przykłady składni. Próg i identyfikator planu ustal przed serią.
+
+```bash
+python -m experiments.measure --profile configs/research/metered.toml --require-energy --out results/energy
+python -m experiments.replay results/energy --budget-j 100 --max-rmse 0.06 --objective time_ms --fixed c004 --out results/energy-limit
+python -m experiments.replay results/energy --budget-ms 30000 --max-rmse 0.06 --objective energy_j --fixed c004 --out results/time-limit
+python -m experiments.live --profile configs/research/metered.toml --view subway-train --policy pilot --objective energy_j --max-rmse 0.06 --deadline-s 30 --require-energy --out results/deadline
+```
+
+Opcja `--deadline-s` wydłuża obserwację do wspólnego terminu, jeśli zadanie zakończyło się wcześniej. Przekroczenie terminu jest rejestrowane, program nie przerywa obliczeń. Aby porównać race-to-idle i pace-to-idle, zachowaj tę samą pracę i próg jakości, zmień pojedyncze ustawienie sprzętu przed startem i zanotuj faktyczne zegary, limit mocy oraz temperatury. Zmierz energię całej alokacji razem z bezczynnością. Przy zbyt krótkich oknach użyj dłuższych zadań lub zewnętrznego pomiaru serii. Nie ekstrapoluj poboru energii z TDP.
+
+## Co dalej po pilotażu
+
+1. Zwiększ rozdzielczość i liczbę próbek referencji. Dla każdego z sześciu kadrów sprawdź, czy podwojenie liczby próbek i limitu odbić zmienia klasyfikację rozwiązań. Wyznacz osobne progi dla AO i path tracingu.
+2. Porównaj losowanie wierszy z próbkowaniem kafli przy tym samym koszcie. Rejestruj niepewność decyzji blisko progu. Szczególnej uwagi wymagają jasne obszary Intel New Sponza i lokalne błędy na peronie.
+3. Na stacji pomierz pojedyncze karty, obie karty i udział CPU. Na klastrze wykonaj [skalowanie](skalowanie.md) oraz porównaj rzeczywiste czasy komunikacji z prognozą. Do oceny H3 trzeba opracować i zweryfikować regułę aktualizacji wag korzystającą z tych kosztów.
+4. Dopiero po tych kontrolach dobierz liczebność prób, zamroź metody i odłóż nowe przypadki do walidacji. Osobno wykazuj przypadki, w których strojenie się nie opłaca.

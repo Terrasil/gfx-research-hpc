@@ -7,7 +7,7 @@ Skrypt [blender_mesh.py](blender_mesh.py) przygotowuje statyczne trójkąty z pl
 Poniższe polecenie zakłada, że w katalogu `data` znajduje się plik glTF oraz wskazane przez niego bufory binarne. Uruchom je w katalogu głównym repozytorium.
 
 ```bash
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/blender_mesh.py -- data/Sponza.gltf cache/sponza.bin --material neutral
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/blender_mesh.py -- data/Sponza.gltf cache/sponza-intel.bin --material neutral
 ```
 
 Dla sceny z pliku FBX wystarczy zmienić wejście i nazwę wyjściową. Dodatkowy parametr `--scale` mnoży współrzędne po imporcie do Blendera. Domyślna wartość wynosi 1. Przed zmianą skali sprawdź wymiary wyeksportowanej sceny, ponieważ importer FBX może już przeliczyć jednostki.
@@ -26,8 +26,8 @@ Skrypt przetwarza widoczne instancje siatek aktywnej warstwy widoku w bieżącej
 
 | Wynik | Zawartość |
 | --- | --- |
-| `cache/sponza.bin` | Surowe rekordy bez nagłówka. Każdy zajmuje 60 bajtów, czyli 15 liczb float32 little-endian. Kolejność to pozycje XYZ wierzchołków A, B i C, albedo RGB i emisja RGB. |
-| `cache/sponza.bin.json` | Nazwa pliku wejściowego, wersja Blendera, klatka, liczba instancji, materiał, skala, granice sceny, kamery oraz liczby wyeksportowanych i pominiętych trójkątów. |
+| `cache/sponza-intel.bin` | Surowe rekordy bez nagłówka. Każdy zajmuje 60 bajtów, czyli 15 liczb float32 little-endian. Kolejność to pozycje XYZ wierzchołków A, B i C, albedo RGB i emisja RGB. |
+| `cache/sponza-intel.bin.json` | Nazwa pliku wejściowego, wersja Blendera, klatka, liczba instancji, materiał, skala, granice sceny, kamery oraz liczby wyeksportowanych i pominiętych trójkątów. |
 
 Limit wynosi 20 000 000 trójkątów po rozwinięciu instancji i odrzuceniu powierzchni zerowych w precyzji float32. Pamięć potrzebna na BVH i kopie urządzeń zwiększa koszt ponad rozmiar pliku. Zapis zastępuje dwa wskazane pliki wynikowe. Używaj osobnych katalogów dla odmiennych przekształceń.
 

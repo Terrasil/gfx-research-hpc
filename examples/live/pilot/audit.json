@@ -1,0 +1,22 @@
+{
+  "width": 48,
+  "height": 27,
+  "tile": 9,
+  "rmse": 0.16965607658747847,
+  "worst_tile": {
+    "x": 9,
+    "y": 9,
+    "width": 9,
+    "height": 9,
+    "rmse": 0.34640601273710403
+  },
+  "reference_pair_rmse": 0.05929428673244641,
+  "reference_noise_rmse": 0.029647143366223205,
+  "depth_shift_rmse": 0.014957019877213226,
+  "sha256": {
+    "candidate": "76602608ff707dbd1306a42b624a46b19d003376225b5c3c3dbeed3e02c1cb15",
+    "reference_a": "58a8f549e9a69f46504b946b442bf5a5580fc3c611ee3c153f238f0ad0173df6",
+    "reference_b": "6f2ab11f3559a8c6ac43abb622e8c69e1082df5b352f007c4090b8413b75553a",
+    "deep": "d4e35cf1b563860b52d6911e9ac2da0a564696ed3da4df04e3c979c80c1baa10"
+  }
+}

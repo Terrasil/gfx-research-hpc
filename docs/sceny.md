@@ -1,8 +1,6 @@
 # Renderowanie własnej sceny
 
-Do pierwszej próby użyj [studio.toml](../scenes/studio.toml). Zawiera kamerę, podłoże, dwie kule i trójkąt emitujący światło. [gallery.toml](../scenes/gallery.toml) zawiera pięć plików OBJ, cztery kule oraz dwa trójkąty tworzące dodatkowe źródło światła. Po triangulacji scena ma 2314 trójkątów.
-
-Pliki tej wielkości korzystają z prostego importera OBJ. Dla FBX, glTF i dużej geometrii przejdź do [katalogu dużych scen](katalog.md).
+Zacznij od [sześciu kadrów](katalog.md) i przygotowanych buforów. Poniżej opisano również tworzenie własnego pliku poza zestawem badawczym.
 
 ## Pierwszy obraz
 
@@ -10,9 +8,9 @@ W głównym katalogu projektu wykonaj poniższe polecenia. Na Windows możesz u�
 
 ```bash
 python run.py build cpu
-python run.py render scenes/studio.toml --samples 16 --out results/studio.png
-python run.py render scenes/gallery.toml --algorithm ao --samples 32 --out results/ao.png
-python run.py render scenes/gallery.toml --samples 32 --depth 5 --out results/path.png
+python run.py render scenes/benchmarks/sponza-intel.toml --samples 16 --out results/intel.png
+python run.py render scenes/benchmarks/bistro-interior.toml --algorithm ao --samples 32 --out results/ao.png
+python run.py render scenes/benchmarks/bistro-interior.toml --samples 32 --depth 5 --out results/path.png
 ```
 
 Dla tego samego kadru możesz zmienić rozdzielczość przez `--width` i `--height`, ziarno przez `--seed`, a liczbę wątków CPU przez `--threads`. Domyślnie program wybiera path tracing, 640 × 360, 16 próbek, 4 odbicia i 4 wątki CPU. Dla AO używa jednej sondy na próbkę w promieniu 2,5 jednostki. Po zmianie geometrii wystarczy ponownie wywołać `render`.
@@ -51,7 +49,7 @@ Wyeksportuj obiekt z pionową osią Y. Podziel geometrię według materiałów i
 
 ```toml
 [[meshes]]
-file = "meshes/jade.obj"
+file = "meshes/model.obj"
 scale = 0.4
 translate = [0.35, 0, -0.5]
 albedo = [0.85, 0.23, 0.11]
@@ -63,10 +61,10 @@ Renderer używa normalnych geometrycznych i materiałów rozpraszających świat
 
 ## Urządzenia i MPI
 
-Po wcześniejszym zbudowaniu odpowiedniego programu obliczeniowego możesz użyć `--backend amd`, `--backend cuda` lub `--backend nvidia`. Przykład na dwóch procesach CPU odtwarza parametry [obrazu z README](../examples/gallery.png). Uruchomienie wymaga MPI i `mpi4py`.
+Po wcześniejszym zbudowaniu odpowiedniego programu obliczeniowego możesz użyć `--backend amd`, `--backend cuda` lub `--backend nvidia`. Przykład wykorzystuje dwa procesy CPU i scenę Bistro Interior. Uruchomienie wymaga MPI i `mpi4py`.
 
 ```bash
-mpiexec -n 2 --bind-to none python -m gfxhpc.mpi render scenes/gallery.toml --width 960 --height 540 --samples 768 --depth 5 --threads 4 --out results/gallery.png
+mpiexec -n 2 --bind-to none python -m gfxhpc.mpi render scenes/benchmarks/bistro-interior.toml --width 384 --height 216 --samples 24 --depth 3 --threads 4 --out results/bistro.png
 ```
 
 W CLI każda ranga korzysta z tego samego typu urządzenia i tego samego lokalnego indeksu. Przy wielu GPU unikaj kierowania kilku procesów na tę samą kartę. W Pythonie możesz zadać osobne urządzenia i wagi dla każdej rangi. Poniższy przykład zakłada dwa komputery, z kartą AMD na pierwszym i NVIDIA na drugim. Na każdym przygotuj właściwy plik wykonywalny. Po zapisaniu jako `mixed_frame.py` uruchom go przez `mpiexec -n 2 --hostfile deploy/hosts --map-by ppr:1:node python mixed_frame.py` zgodnie z [instrukcją](klaster.md).
@@ -82,7 +80,7 @@ def calculate(session):
         Device("cuda", index=0, tuning=128, weight=1, rank=1),
     )
     frame = render(
-        "scenes/gallery.toml",
+        "scenes/benchmarks/bistro-interior.toml",
         samples=64,
         plan=Plan("AMD + NVIDIA", devices),
         session=session,
@@ -98,7 +96,7 @@ Dla CPU pole `tuning` oznacza liczbę wątków, dla GPU rozmiar bloku. Zacznij o
 
 ## Jak rozpocząć pomiary
 
-1. Skopiuj [configs/gallery.toml](../configs/gallery.toml) lub [configs/mpi_gallery.toml](../configs/mpi_gallery.toml). W polu `workload.scene` podaj ścieżkę względną wobec pliku eksperymentu, np. `"../scenes/studio.toml"`. Z kolei ścieżki w argumentach CLI i w funkcji `render` odnoszą się do katalogu roboczego.
-2. Uruchom `python run.py verify configs/gallery.toml --references`. Sprawdź zgodność planów dla pełnego obrazu i części wierszy. Sprawdź też błąd między dwiema referencjami. Przykładowe progi RMSE służą do demonstracji.
-3. Uruchom `python run.py run configs/gallery.toml --out results/gallery-grid` lub `mpiexec -n 2 --bind-to none python -m gfxhpc.mpi run configs/mpi_gallery.toml --out results/gallery-mpi`.
+1. Skopiuj [configs/research/smoke.toml](../configs/research/smoke.toml) lub [configs/research/mpi-check.toml](../configs/research/mpi-check.toml). W polu `workload.scene` podaj ścieżkę względną wobec pliku eksperymentu, np. `"../../scenes/benchmarks/sponza-intel.toml"`. Z kolei ścieżki w argumentach CLI i w funkcji `render` odnoszą się do katalogu roboczego.
+2. Uruchom `python run.py verify configs/research/smoke.toml --references`. Sprawdź zgodność planów dla pełnego obrazu i części wierszy. Sprawdź też błąd między dwiema referencjami. Przykładowe progi RMSE służą do demonstracji.
+3. Uruchom `python run.py run configs/research/smoke.toml --out results/bistro-grid` lub `mpiexec -n 2 --bind-to none python -m gfxhpc.mpi run configs/research/mpi-check.toml --out results/bistro-mpi`.
 4. Porównaj `report.html`, `trials.csv` i `manifest.json`. Skrót sceny obejmuje dane kamery, materiałów, światła i geometrii po imporcie. Samo przemianowanie pliku nie tworzy nowej sceny do transferu. Zachowaj źródłowy TOML i modele razem z wynikami, ponieważ manifest zapisuje ich wspólny skrót bez kopii geometrii.

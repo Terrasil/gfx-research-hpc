@@ -2,7 +2,7 @@
 
 **Proponowany temat rozprawy**
 
-Wielokryterialny dobór parametrów i podziału pracy w rozproszonych algorytmach grafiki komputerowej przy ograniczonym koszcie strojenia
+Wielokryterialna optymalizacja czasu wykonania i zużycia energii równoległych algorytmów renderowania w heterogenicznych systemach HPC przy zadanej dokładności obrazu
 
 ## 1. Co wymaga odpowiedzi
 
@@ -35,15 +35,15 @@ Zacznij od path tracingu i AO. Traktuj je jako dwa warianty obciążenia korzyst
 
 ### Podział danych przed rozpoczęciem strojenia
 
-1. Używaj prostych scen i galerii OBJ do sprawdzania implementacji. Dla dużych scen ustal kilka widoków, np. otwartą przestrzeń, gęste przesłonięcia oraz kadr o dużej różnicy kosztu między częściami obrazu. Zapisz kamery w TOML i zamroź ich wybór.
-2. Grupuj obie Sponzy razem i oba warianty Bistro razem. Porównanie klasycznej Sponzy z Intel New Sponza jest dobrym eksperymentem transferu w obrębie rodziny. Nie liczy się jako niezależna weryfikacja na obcej rodzinie.
+1. Zachowaj sześć ustawionych kamer i stałe oświetlenie dla każdego modelu. Po zmianie geometrii, kamery lub materiału oznacz serię nowym identyfikatorem.
+2. W analizie między rodzinami grupuj razem oba warianty Bistro i oba ujęcia metra. Intel New Sponza i NVIDIA Emerald Square tworzą dwie pozostałe rodziny. Z 30 uporządkowanych par 4 dotyczą transferu wewnątrz rodziny, a 26 między rodzinami. Pary mają wspólne źródła i cele.
 3. Dla oceny transferu między rodzinami kolejno wyłączaj całą rodzinę z tworzenia historii i wyboru parametrów metody. Dobieraj progi w wewnętrznym podziale pozostałych danych. Jako końcowy test zachowaj dodatkową scenę, której wyników nie przeglądano podczas projektowania reguły. Dostępne w repozytorium podglądy i wykonane próby traktuj jako dane pilotażowe.
 4. Odłóż również ziarna weryfikacyjne, widoki i układy sprzętu. Transfer na inną kartę wymaga osobnego badania. Obecna komenda transferu kontroluje zgodność platform. Przy zmianie sprzętu trzeba zdefiniować mapowanie parametrów, ponowną kalibrację i obsługę niedozwolonych konfiguracji.
 5. Udokumentuj [warianty scen i uproszczenia](katalog.md). Pomiar z neutralnym materiałem dobrze nadaje się do izolacji kosztu geometrii. Przed uogólnieniem na pełne renderery dołącz przynajmniej jedną serię z teksturami i maskami przezroczystości po wdrożeniu ich obsługi.
 
 ## 3. Eksperyment z wyborem konfiguracji
 
-**Dostępne teraz.** Polecenia opisują [README](../README.md) i [przykłady](../examples/README.md). Pełna siatka wyznacza punkt odniesienia tylko w obrębie przetestowanej przestrzeni. Metody losowa, częściowa i oparta na historii wybierają po tyle samo konfiguracji do pełnej oceny przy tym samym `keep`. Mają jednak różny koszt całkowity. Obecne strategie graficzne korzystają z pełnej referencji CPU. Taki wariant służy do sprawdzania selekcji i badania jej kosztu.
+[Protokół](plan.md) rozdziela trzy rodzaje porównań. Polecenie `run.py run` porównuje strategie o ustalonej liczbie pełnych ocen i wspólnym pełnym wzorcu. W `experiments.replay` limitem jest suma kosztów zmierzonych partii. Strategia częściowa liczy wzorzec na wybranych wierszach. W `experiments.live` mierzymy koszt uzyskania pojedynczego wyniku, łącznie z przygotowaniem urządzeń i próbami. Pełna siatka wyznacza punkt odniesienia wyłącznie w obrębie przetestowanej przestrzeni.
 
 **Proponowana reguła do opracowania.**
 
@@ -86,7 +86,7 @@ Dla rozwiązań dopuszczalnych podaj stratę względem najlepszego zmierzonego w
 
 1. **Najpierw dane i poprawność.** Sprawdź [raporty techniczne](../examples/README.md), skonfiguruj dwie karty i oceń dostępność liczników. Zamroź kamery i progi po pilotażu.
 2. **Następnie pomiary bazowe.** Zrealizuj [listę doświadczeń](plan.md) na lokalnym sprzęcie i na dwóch fizycznych węzłach. Sprawdź, czy w zadaniu jednorazowym pozostaje realny budżet na strojenie.
-3. **Potem metoda.** Dodaj sterowanie budżetem i porównaj selekcję z historią oraz bez niej. Wykonaj analizę wpływu każdego elementu metody.
+3. **Potem metoda.** Rozszerz kontrolę transferu o niepewność decyzji i prognozę kosztów. Zestaw rzeczywisty koszt wykonania z przewidywaniem zarejestrowanym przed uruchomieniem. Wyłączaj kolejno składniki metody, by ocenić wkład każdego z nich.
 4. **Na końcu ocena niezależna.** Zamroź kod i konfiguracje, przeprowadź badanie na odłożonych rodzinach oraz innym sprzęcie. Zachowaj surowe dane, skrypty analizy i nieudane próby.
 
 ## Literatura na początek

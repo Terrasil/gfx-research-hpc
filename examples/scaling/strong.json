@@ -1,0 +1,28 @@
+[
+  {
+    "ranks": 1,
+    "hosts": 1,
+    "samples_per_pixel": 2,
+    "time_ms": 313.242821,
+    "mad_ms": 4.041817999999978,
+    "speedup": 1.0,
+    "efficiency": 1.0,
+    "primary_samples_s": 33098.92295983377,
+    "collect_ms": 0.056955,
+    "remote_bytes": 0,
+    "imbalance": 0.0
+  },
+  {
+    "ranks": 2,
+    "hosts": 1,
+    "samples_per_pixel": 2,
+    "time_ms": 179.951559,
+    "mad_ms": 13.612843999999996,
+    "speedup": 1.7407063475343383,
+    "efficiency": 0.8703531737671691,
+    "primary_samples_s": 57615.5052927327,
+    "collect_ms": 0.094602,
+    "remote_bytes": 31104,
+    "imbalance": 0.030889517790993803
+  }
+]

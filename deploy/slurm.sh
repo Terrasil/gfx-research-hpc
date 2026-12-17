@@ -18,7 +18,7 @@ if [[ ! -x "$python_bin" || ! -x build/bin/gfxhpc_cpu ]]; then
 fi
 
 mkdir -p results
-config="configs/mpi_hosts.toml"
+config="configs/research/cluster-cpu.toml"
 
 launcher=(mpirun --map-by ppr:1:node --bind-to none "$python_bin" -m gfxhpc.mpi)
 "${launcher[@]}" doctor

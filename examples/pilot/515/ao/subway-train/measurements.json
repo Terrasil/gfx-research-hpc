@@ -1,0 +1,206 @@
+{
+  "pilot": [
+    {
+      "id": "c001",
+      "plan": "CPU 1T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.34860445364935694,
+      "time_ms": 4.3202875,
+      "mad_ms": 0.10810750000000002,
+      "cost_ms": 8.640575,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c002",
+      "plan": "CPU 4T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.34860445364935694,
+      "time_ms": 2.560591,
+      "mad_ms": 0.9120019999999999,
+      "cost_ms": 5.121182,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c003",
+      "plan": "CPU 1T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.18313051044041423,
+      "time_ms": 18.788431,
+      "mad_ms": 1.917814,
+      "cost_ms": 37.576862,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c004",
+      "plan": "CPU 4T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.18313051044041423,
+      "time_ms": 7.462655,
+      "mad_ms": 1.1977790000000001,
+      "cost_ms": 14.92531,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    }
+  ],
+  "full": [
+    {
+      "id": "c001",
+      "plan": "CPU 1T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.339089878424699,
+      "time_ms": 23.242113,
+      "mad_ms": 0.20737199999999945,
+      "cost_ms": 69.582889,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c002",
+      "plan": "CPU 4T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.339089878424699,
+      "time_ms": 6.687236,
+      "mad_ms": 0.27841899999999953,
+      "cost_ms": 20.00963,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c003",
+      "plan": "CPU 1T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.18342282971812848,
+      "time_ms": 91.671943,
+      "mad_ms": 1.654997999999992,
+      "cost_ms": 280.26787,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c004",
+      "plan": "CPU 4T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.18342282971812848,
+      "time_ms": 25.238996,
+      "mad_ms": 0.6598879999999987,
+      "cost_ms": 74.753044,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    }
+  ],
+  "test": [
+    {
+      "id": "c001",
+      "plan": "CPU 1T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.32981970454664133,
+      "time_ms": 25.32169,
+      "mad_ms": 0.47157299999999935,
+      "cost_ms": 76.549396,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c002",
+      "plan": "CPU 4T",
+      "samples": 2,
+      "depth": 1,
+      "rmse": 0.32981970454664133,
+      "time_ms": 7.128991,
+      "mad_ms": 0.22775700000000043,
+      "cost_ms": 21.868398,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c003",
+      "plan": "CPU 1T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.17363660837073805,
+      "time_ms": 106.007862,
+      "mad_ms": 1.7468369999999993,
+      "cost_ms": 321.422017,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    },
+    {
+      "id": "c004",
+      "plan": "CPU 4T",
+      "samples": 8,
+      "depth": 1,
+      "rmse": 0.17363660837073805,
+      "time_ms": 25.270805,
+      "mad_ms": 1.107952000000001,
+      "cost_ms": 78.943727,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null
+    }
+  ],
+  "references": {
+    "pilot_ref": {
+      "time_ms": 23.310792,
+      "mad_ms": 0.0,
+      "cost_ms": 23.310792,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null,
+      "depth": 1,
+      "sha256": "00fa9f05eea090d71e75547210de411624fc4616eb87e98b4e2708ffbe4d5eae"
+    },
+    "full_ref": {
+      "time_ms": 100.840697,
+      "mad_ms": 0.0,
+      "cost_ms": 100.840697,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null,
+      "depth": 1,
+      "sha256": "09ead1f3589a6255036bd8db988fba7502f12a042ef7c11c79e834d684377188"
+    },
+    "audit_a": {
+      "time_ms": 92.615197,
+      "mad_ms": 0.0,
+      "cost_ms": 92.615197,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null,
+      "depth": 1,
+      "sha256": "3d000fd89047fc253b48927cb7bc3b6092744af55857bc77d975a6b111cfa42b"
+    },
+    "audit_b": {
+      "time_ms": 93.576081,
+      "mad_ms": 0.0,
+      "cost_ms": 93.576081,
+      "cost_j": null,
+      "energy_j": null,
+      "power_w_approx": null,
+      "depth": 1,
+      "sha256": "86d6c6dcafb29b60ca99d042e283d4e283b91636903367619979a72f776f8fa7"
+    }
+  }
+}

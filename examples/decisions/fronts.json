@@ -1,0 +1,496 @@
+{
+  "test": [
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [],
+        "time_error": [
+          "c002",
+          "c006"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "sponza-intel"
+    },
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-interior"
+    },
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c006",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "emerald-square"
+    },
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c006",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-exterior"
+    },
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-platform"
+    },
+    {
+      "seed": 514,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-train"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "sponza-intel"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-interior"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "emerald-square"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-exterior"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-platform"
+    },
+    {
+      "seed": 514,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-train"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [],
+        "time_error": [
+          "c002",
+          "c004",
+          "c006"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "sponza-intel"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-interior"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c006",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "emerald-square"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c006",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-exterior"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c006",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-platform"
+    },
+    {
+      "seed": 515,
+      "algorithm": "path",
+      "fronts": {
+        "feasible": [
+          "c001",
+          "c002",
+          "c003",
+          "c004",
+          "c005",
+          "c006",
+          "c007",
+          "c008"
+        ],
+        "time_error": [
+          "c002",
+          "c004",
+          "c008"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-train"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "sponza-intel"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-interior"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "emerald-square"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "bistro-exterior"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-platform"
+    },
+    {
+      "seed": 515,
+      "algorithm": "ao",
+      "fronts": {
+        "feasible": [
+          "c003",
+          "c004"
+        ],
+        "time_error": [
+          "c002",
+          "c004"
+        ],
+        "time_energy": null,
+        "time_power_approx": null,
+        "time_energy_error": null
+      },
+      "view": "subway-train"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--scale", type=float, default=1.0)
+    parser.add_argument("--capture-lights", action="store_true")
     parser.add_argument("--material", choices=("diffuse", "neutral"), default="diffuse")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     if not math.isfinite(args.scale) or args.scale <= 0:
@@ -149,6 +150,17 @@ def camera_parameters(camera, matrix, scale: float) -> dict:
     }
 
 
+def point_parameters(light, matrix, scale: float) -> dict:
+    """Approximate each Blender point lamp by an isotropic point source."""
+    position = scale * (TO_Y_UP @ matrix.translation)
+    # Compensate for scaling the geometry under inverse-square attenuation.
+    power = light.energy * scale**2 / (4 * math.pi)
+    return {
+        "position": position.tolist(),
+        "intensity": [power * component for component in light.color],
+    }
+
+
 def mesh_chunks(obj, matrix, scale: float, material: str):
     mesh = obj.data
     mesh.calc_loop_triangles()
@@ -197,6 +209,7 @@ def export_scene(stream, args: argparse.Namespace) -> dict:
     bounds = np.array([[np.inf] * 3, [-np.inf] * 3])
     count = skipped = instances = 0
     cameras = []
+    lights = []
     depsgraph = bpy.context.evaluated_depsgraph_get()
     for instance in depsgraph.object_instances:
         obj = instance.object
@@ -204,7 +217,10 @@ def export_scene(stream, args: argparse.Namespace) -> dict:
             continue
         matrix = instance.matrix_world
         if obj.type == "CAMERA" and obj.data.type == "PERSP":
-            cameras.append(camera_parameters(obj.data, matrix, args.scale))
+            view = camera_parameters(obj.data, matrix, args.scale)
+            cameras.append({"name": obj.name, **view})
+        if args.capture_lights and obj.type == "LIGHT" and obj.data.type == "POINT":
+            lights.append(point_parameters(obj.data, matrix, args.scale))
         if obj.type != "MESH":
             continue
         instances += 1
@@ -226,6 +242,7 @@ def export_scene(stream, args: argparse.Namespace) -> dict:
         "triangles": count,
         "bounds": bounds.tolist(),
         "cameras": cameras,
+        "point_lights": sorted(lights, key=lambda x: (x["position"], x["intensity"])),
         "material": args.material,
         "skipped": skipped,
         "source": args.source.name,

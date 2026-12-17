@@ -1,0 +1,86 @@
+{
+  "c002": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.3274255616665832,
+    "worst_tile": {
+      "x": 45,
+      "y": 18,
+      "width": 3,
+      "height": 9,
+      "rmse": 0.3958219113849149
+    },
+    "reference_pair_rmse": 0.11554598776829877,
+    "reference_noise_rmse": 0.05777299388414939,
+    "depth_shift_rmse": null,
+    "sha256": {
+      "candidate": "4867c65d3090962b36c65cc3d00011363b84a577ddd89022b99ff44e26524ec9",
+      "reference_a": "d8106f5051ce03e0a7c4785665fc98c040563279359d59a8893cf109166e42f0",
+      "reference_b": "fac877bc1a3343aae2180c8b7e27bcafe58f43d4b6e745b04307cf453a2971f9"
+    }
+  },
+  "c001": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.3274255616665832,
+    "worst_tile": {
+      "x": 45,
+      "y": 18,
+      "width": 3,
+      "height": 9,
+      "rmse": 0.3958219113849149
+    },
+    "reference_pair_rmse": 0.11554598776829877,
+    "reference_noise_rmse": 0.05777299388414939,
+    "depth_shift_rmse": null,
+    "sha256": {
+      "candidate": "4867c65d3090962b36c65cc3d00011363b84a577ddd89022b99ff44e26524ec9",
+      "reference_a": "d8106f5051ce03e0a7c4785665fc98c040563279359d59a8893cf109166e42f0",
+      "reference_b": "fac877bc1a3343aae2180c8b7e27bcafe58f43d4b6e745b04307cf453a2971f9"
+    }
+  },
+  "c004": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.1676392610663962,
+    "worst_tile": {
+      "x": 18,
+      "y": 9,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.19969051575709182
+    },
+    "reference_pair_rmse": 0.11554598776829877,
+    "reference_noise_rmse": 0.05777299388414939,
+    "depth_shift_rmse": null,
+    "sha256": {
+      "candidate": "ef6c3b6ce8a3ae080b37a261c226abc8d300c67da4c7575f2d11c0f021333365",
+      "reference_a": "d8106f5051ce03e0a7c4785665fc98c040563279359d59a8893cf109166e42f0",
+      "reference_b": "fac877bc1a3343aae2180c8b7e27bcafe58f43d4b6e745b04307cf453a2971f9"
+    }
+  },
+  "c003": {
+    "width": 48,
+    "height": 27,
+    "tile": 9,
+    "rmse": 0.1676392610663962,
+    "worst_tile": {
+      "x": 18,
+      "y": 9,
+      "width": 9,
+      "height": 9,
+      "rmse": 0.19969051575709182
+    },
+    "reference_pair_rmse": 0.11554598776829877,
+    "reference_noise_rmse": 0.05777299388414939,
+    "depth_shift_rmse": null,
+    "sha256": {
+      "candidate": "ef6c3b6ce8a3ae080b37a261c226abc8d300c67da4c7575f2d11c0f021333365",
+      "reference_a": "d8106f5051ce03e0a7c4785665fc98c040563279359d59a8893cf109166e42f0",
+      "reference_b": "fac877bc1a3343aae2180c8b7e27bcafe58f43d4b6e745b04307cf453a2971f9"
+    }
+  }
+}

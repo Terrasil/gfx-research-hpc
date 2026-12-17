@@ -21,7 +21,7 @@ Porównaj wersje MPI zgłoszone przez program uruchamiający i Python. Przy wsp�
 
 ## Rozmieszczenie danych
 
-Dla scen z [katalogu](katalog.md) rozmieść ten sam plik `assets/cache/<nazwa>.bin` na każdym węźle w katalogu projektu. Możesz użyć dysku współdzielonego lub skopiować gotowe dane przed startem obliczeń. Położenie cache jest względne wobec projektu. Każdy aktywny proces natywny weryfikuje bajty względem skrótu rangi 0 podczas wczytywania. Każde urządzenie potrzebuje pełnej geometrii i własnego BVH. Niezależnie od tego, jaki fragment obrazu oblicza, nie zmniejsza to zapotrzebowania na pamięć geometrii.
+Dla scen z [katalogu](katalog.md) rozmieść cały katalog `assets` wraz z widokami, metadanymi i buforami na każdym węźle w katalogu projektu. Możesz użyć dysku współdzielonego lub skopiować gotowe dane przed startem obliczeń. Położenie cache jest względne wobec projektu. Każdy aktywny proces natywny weryfikuje bajty względem skrótu rangi 0 podczas wczytywania. Każde urządzenie potrzebuje pełnej geometrii i własnego BVH. Niezależnie od tego, jaki fragment obrazu oblicza, nie zmniejsza to zapotrzebowania na pamięć geometrii.
 
 ## Próba na jednym komputerze
 
@@ -29,8 +29,8 @@ Pierwszy test sprawdza komunikację, podział obrazu i złożenie wyniku. Oba pr
 
 ```bash
 mpiexec -n 2 --bind-to none .venv/bin/python -m gfxhpc.mpi doctor
-mpiexec -n 2 --bind-to none .venv/bin/python -m gfxhpc.mpi verify configs/mpi.toml
-mpiexec -n 2 --bind-to none .venv/bin/python -m gfxhpc.mpi run configs/mpi.toml --out results/local-2
+mpiexec -n 2 --bind-to none .venv/bin/python -m gfxhpc.mpi verify configs/research/mpi-check.toml
+mpiexec -n 2 --bind-to none .venv/bin/python -m gfxhpc.mpi run configs/research/mpi-check.toml --out results/local-2
 ```
 
 Do sprawdzenia trzech procesów użyj `-n 3` i `configs/mpi3.toml`. Na małej maszynie Open MPI może wymagać `--oversubscribe`. Używaj tej opcji wyłącznie do testów poprawności. Przy porównywaniu wydajności zapewnij wystarczającą liczbę rdzeni do obsługi wszystkich wątków obliczeniowych i komunikacji.
@@ -39,7 +39,7 @@ Do sprawdzenia trzech procesów użyj `-n 3` i `configs/mpi3.toml`. Na małej ma
 
 1. Skopiuj `deploy/hosts.example` do `deploy/hosts` i zastąp nazwy `node01` i `node02` nazwami swoich maszyn. Wartość `slots=1` oznacza jedno miejsce na proces MPI. Liczbę wątków CPU ustala parametr `threads` w planie.
 2. Sprawdź, czy między węzłami działa logowanie SSH bez interakcji oraz czy w sesji zdalnej dostępne są narzędzia i biblioteki Open MPI. W razie potrzeby użyj konfiguracji SSH i agenta kluczy udostępnionych przez administratora.
-3. Użyj gotowego profilu `configs/mpi_hosts.toml`. Ustawienie `distinct_hosts = true` wymaga różnych nazw hostów. Tylko ranga 0 czyta konfigurację TOML i zapisuje wyniki.
+3. Użyj gotowego profilu `configs/research/cluster-cpu.toml`. Ustawienie `distinct_hosts = true` wymaga różnych nazw hostów. Tylko ranga 0 czyta konfigurację TOML i zapisuje wyniki.
 4. Uruchom serię z jednego komputera. Poniższa tablica poleceń wymaga Bash.
 
 ```bash
@@ -47,10 +47,10 @@ launcher=(mpiexec -n 2 --hostfile deploy/hosts --map-by ppr:1:node --bind-to non
 "${launcher[@]}" hostname
 mpi_command=("${launcher[@]}" "$PWD/.venv/bin/python" -m gfxhpc.mpi)
 "${mpi_command[@]}" doctor
-"${mpi_command[@]}" verify configs/mpi_hosts.toml
-"${mpi_command[@]}" calibrate configs/mpi_hosts.toml
-"${mpi_command[@]}" run configs/mpi_hosts.toml --out results/two-hosts
-"${mpi_command[@]}" study configs/mpi_hosts.toml --seeds 11 22 --out results/study
+"${mpi_command[@]}" verify configs/research/cluster-cpu.toml
+"${mpi_command[@]}" calibrate configs/research/cluster-cpu.toml
+"${mpi_command[@]}" run configs/research/cluster-cpu.toml --out results/two-hosts
+"${mpi_command[@]}" study configs/research/cluster-cpu.toml --source scenes/benchmarks/bistro-exterior.toml --seeds 11 22 --out results/study
 ```
 
 Sprawdź, czy `hostname` zwrócił dwie różne nazwy oraz czy `doctor` wskazuje oczekiwane urządzenia przy właściwych rangach. Potwierdź przypisanie do fizycznych maszyn w wykazie sprzętu albo alokacji klastra. Dwie nazwy hostów mogą należeć do kontenerów na tym samym serwerze. W `trials.csv` sprawdź liczbę wierszy przydzielonych obu rangom w planie wspólnym oraz ich sumę. Przy pełnym obrazie powinna odpowiadać jego wysokości. Katalog wyników znajduje się na maszynie rangi 0. Każde kolejne uruchomienie wymaga nowej ścieżki wyjściowej.
@@ -67,7 +67,7 @@ Open MPI odczytuje przydział węzłów ze Slurma. Skrypt używa profilu z kontr
 
 ## GPU i energia
 
-W `configs/mpi_mixed.toml` ranga 0 korzysta z CPU i karty AMD, a ranga 1 z CPU i karty NVIDIA. Po przygotowaniu CPU zbuduj na pierwszym węźle `python run.py build amd` z dostępnym HIPCC, a na drugim `python run.py build cuda` z dostępnym NVCC. Dobierz mapowanie według `doctor`. Każdy indeks urządzenia jest lokalny dla swojego procesu. Uruchom ponownie `verify` i `calibrate` dla tego profilu. Sprawdź proponowane wagi na wspólnym planie. W Slurmie odpowiednio zmień także rezerwację GPU i przyporządkowanie typów urządzeń do rang.
+W `configs/research/cluster-gpu.toml` ranga 0 korzysta z CPU i karty AMD, a ranga 1 z CPU i karty NVIDIA. Po przygotowaniu CPU zbuduj na pierwszym węźle `python run.py build amd` z dostępnym HIPCC, a na drugim `python run.py build cuda` z dostępnym NVCC. Dobierz mapowanie według `doctor`. Każdy indeks urządzenia jest lokalny dla swojego procesu. Uruchom ponownie `verify` i `calibrate` dla tego profilu. Sprawdź proponowane wagi na wspólnym planie. W Slurmie odpowiednio zmień także rezerwację GPU i przyporządkowanie typów urządzeń do rang.
 
 Przy `sources = []` raport obejmuje czas i jakość. Źródła energii poprzedzaj numerem rangi. Przykład dwóch osobnych mierników, po jednym na każdy komputer, zakłada lokalne pliki z rosnącą wartością w dżulach.
 

@@ -1,0 +1,16 @@
+{
+  "mode": "offline_batch_replay",
+  "draws": 10,
+  "fixed": "c004",
+  "limit": {
+    "rmse": 0.2,
+    "objective": "time_ms",
+    "budget_key": "cost_ms",
+    "budget": 2000.0
+  },
+  "design_sha256": "91773e6737f79e72b080ddbf819158cd0a23d4cf1641fc57204790070b65d679",
+  "analysis_sha256": {
+    "policies.py": "6998112624cfb76d7cc9d1a3183471e14761bb47ee48626e1138d7bf011d8d80",
+    "replay.py": "2f5a4ea9edda88db071387fec07be163f839770a89a678f9e593acdb569a0391"
+  }
+}

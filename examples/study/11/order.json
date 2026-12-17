@@ -1,9 +1,0 @@
-{
-  "target_order": [
-    "transfer",
-    "random",
-    "grid",
-    "pilot"
-  ],
-  "seed": 11
-}

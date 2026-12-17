@@ -1,0 +1,11 @@
+{
+  "output": "examples/benchmarks/subway-train.png",
+  "sha256_rgb32f": "10f71f0536f2a4f375680993dd244e4133516f3de8317204ec5ec9a823901a66",
+  "load_ms": 54.297112,
+  "prepare_ms": 959.956217,
+  "render_ms": 25758.815222,
+  "total_ms": 26905.309765,
+  "row_counts": {
+    "r0/cpu:0": 216
+  }
+}

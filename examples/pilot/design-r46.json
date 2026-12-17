@@ -1,0 +1,20 @@
+{
+  "views": [
+    "subway-platform",
+    "subway-train"
+  ],
+  "algorithms": [
+    "path",
+    "ao"
+  ],
+  "seeds": [
+    {
+      "train": 514,
+      "reference": 9086,
+      "test": 2654436283,
+      "audit_a": 2246830357,
+      "audit_b": 3266481483
+    }
+  ],
+  "profile_sha256": "928379cf1a460cad7667eacf38f2c0fa54aa95c64f318a6e28735cdb7e382ce8"
+}

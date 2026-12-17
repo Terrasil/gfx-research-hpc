@@ -8,7 +8,7 @@ from gfxhpc.mpi import launch
 
 
 def experiment(session: MpiSession) -> None:
-    config = load_config(Path("configs/mpi.toml"))
+    config = load_config(Path("configs/research/mpi-check.toml"))
     validation = verify(config, session=session)
     if not validation["passed"]:
         raise RuntimeError("The distributed output differs from the CPU reference")

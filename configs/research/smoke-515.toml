@@ -1,0 +1,39 @@
+name = "Kontrola procedury strojenia na CPU"
+
+[workload]
+algorithm = "path"
+scene = "../../scenes/benchmarks/bistro-interior.toml"
+width = 48
+height = 27
+seed = 515
+samples = [2, 8]
+depths = [1, 3]
+reference_samples = 32
+reference_depth = 6
+reference_seed = 9087
+reference_threads = 4
+
+[measurement]
+repeats = 3
+warmup = 1
+batch = 1
+sources = []
+profile = "CPU smoke"
+save_linear = false
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.20
+keep = 3
+pilot_rows = 5
+pilot_repeats = 2
+order_seed = 747
+
+[[plans]]
+name = "CPU 1T"
+devices = [{backend = "cpu", threads = 1}]
+
+[[plans]]
+name = "CPU 4T"
+devices = [{backend = "cpu", threads = 4}]

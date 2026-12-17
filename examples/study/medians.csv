@@ -1,4 +1,0 @@
-strategy,replications,n_pareto_recall,median_pareto_recall,n_time_selected_regret,median_time_selected_regret,n_ratio_search_time_s,median_ratio_search_time_s,n_ratio_measured_time_s,median_ratio_measured_time_s,n_ratio_measured_energy_j,median_ratio_measured_energy_j,n_energy_selected_regret,median_energy_selected_regret
-random,1,1,0.0,1,0.6428000311155708,1,0.4741143474649803,1,0.4435200333271982,0,,0,
-pilot,1,1,1.0,1,0.0,1,1.1781194375112356,1,1.1903823520233274,0,,0,
-transfer,1,1,1.0,1,0.0,1,0.27491693389774063,1,0.2831066026339126,0,,0,

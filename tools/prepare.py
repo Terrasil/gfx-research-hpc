@@ -28,8 +28,15 @@ def checksum(path: Path) -> str:
 
 
 def prepare(preset: str, args: argparse.Namespace) -> None:
-    if preset == "subway" and not args.input:
-        raise ValueError("Provide a licensed scene export: subway --input PATH.fbx")
+    if preset == "subway":
+        if not __package__:
+            sys.path.insert(0, str(ROOT))
+        from tools import subway
+
+        if not args.input:
+            subway.verify(ASSETS)
+            print("Verified Subway geometry, Platform and Train")
+            return
     cache = ASSETS / "cache"
     cache.mkdir(parents=True, exist_ok=True)
     target = cache / f"{preset}.bin"
@@ -55,7 +62,11 @@ def prepare(preset: str, args: argparse.Namespace) -> None:
         raise ValueError("The model must not be a cache output")
 
     with TemporaryDirectory(dir=cache) as temp:
-        output = Path(temp) / target.name
+        staging = Path(temp)
+        if preset == "subway" and source.suffix.lower() == ".zip":
+            source = subway.extract_r46(source, staging)
+        output = staging / "cache" / target.name
+        output.parent.mkdir()
         command = [
             blender,
             "--background",
@@ -73,6 +84,8 @@ def prepare(preset: str, args: argparse.Namespace) -> None:
             "--scale",
             str(args.scale),
         ]
+        if preset == "subway":
+            command.append("--capture-lights")
         start = time.perf_counter()
         subprocess.run(command, check=True)
         conversion_s = time.perf_counter() - start
@@ -88,7 +101,15 @@ def prepare(preset: str, args: argparse.Namespace) -> None:
             conversion_s=conversion_s,
             origin="local" if args.input else "catalog",
         )
+        if preset == "subway":
+            calibration = subway.calibration_file(ROOT, metadata, args.views)
+            subway.write_views(staging, metadata, calibration)
         info.write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        if preset == "subway":
+            subway.verify(staging)
+            (ASSETS / "views").mkdir(exist_ok=True)
+            for name in subway.CAMERAS:
+                subway.view_path(staging, name).replace(subway.view_path(ASSETS, name))
         output.replace(target)
         info.replace(sidecar)
         print(f"{preset}: {metadata['triangles']:,} triangles in {target}")
@@ -99,10 +120,13 @@ def main() -> None:
     parser.add_argument("preset", choices=[*SOURCES, "subway", "all"])
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--material", choices=["neutral", "diffuse"], default="neutral")
-    parser.add_argument("--input", type=Path, help="Local model, disables download")
+    parser.add_argument("--input", type=Path, help="Local model or original Subway R46 ZIP")
+    parser.add_argument("--views", type=Path, help="Subway camera and lighting JSON")
     parser.add_argument("--force", action="store_true", help="Replace an existing cache")
     parser.add_argument("--scale", type=float, default=1.0)
     args = parser.parse_args()
+    if args.views and (args.preset != "subway" or not args.input):
+        parser.error("--views applies to subway --input PATH only")
     if args.input and args.preset == "all":
         parser.error("--input applies to a single preset")
     presets = list(SOURCES) if args.preset == "all" else [args.preset]

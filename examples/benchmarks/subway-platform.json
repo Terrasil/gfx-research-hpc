@@ -1,0 +1,11 @@
+{
+  "output": "examples/benchmarks/subway-platform.png",
+  "sha256_rgb32f": "e53fe085b2c277de083215c9d89dc7bc25bdb5e7f4d3b4a8e69358102d5c4936",
+  "load_ms": 58.342389,
+  "prepare_ms": 1231.919432,
+  "render_ms": 26130.613887,
+  "total_ms": 27563.801815,
+  "row_counts": {
+    "r0/cpu:0": 216
+  }
+}

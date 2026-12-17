@@ -20,7 +20,6 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
 BLOCK = 1024 * 1024
-KHRONOS = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main"
 
 
 @dataclass(frozen=True)
@@ -55,27 +54,6 @@ BISTRO_NOTICES = (
 )
 
 SOURCES = {
-    "sponza": Source(
-        KHRONOS,
-        None,
-        (
-            File(
-                "Models/Sponza/glTF/Sponza.gltf",
-                167176,
-                "646c10cbc8fab990ca29f363e90e2d65155f3a3569506852eb1434a9465b9501",
-            ),
-            File(
-                "Models/Sponza/glTF/Sponza.bin",
-                9528220,
-                "fdbdbfb6a76edeb6626f28a1401bc1536bb1c864131a64e90fbc3df2d2d191bd",
-            ),
-            File(
-                "LICENSES/LicenseRef-CRYENGINE-Agreement.txt",
-                110,
-                "c2de7a35707b79c55313b6c619cf408cc7d8ed174c6fa9f357cb2c2e91153cb5",
-            ),
-        ),
-    ),
     "sponza-intel": Source(
         "https://cdrdv2.intel.com/v1/dl/getContent/830833",
         3987608266,
