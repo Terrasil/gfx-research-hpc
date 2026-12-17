@@ -1,0 +1,77 @@
+# Platform. Original static test station. Units are metres.
+[camera]
+eye = [-1.45, 1.44, -0.45]
+target = [1.26, 1.55, -12]
+fov = 59
+
+[environment]
+horizon = [0.15, 0.20, 0.26]
+zenith = [0.19, 0.28, 0.35]
+
+[[meshes]]
+file = "platform/black.obj"
+albedo = [0.024, 0.043, 0.068]
+
+[[meshes]]
+file = "platform/concrete.obj"
+albedo = [0.54, 0.52, 0.48]
+
+[[meshes]]
+file = "platform/glass.obj"
+albedo = [0.034, 0.065, 0.102]
+emission = [0.011, 0.026, 0.049]
+
+[[meshes]]
+file = "platform/ivory.obj"
+albedo = [0.91, 0.885, 0.75]
+
+[[meshes]]
+file = "platform/lagoon.obj"
+albedo = [0.045, 0.605, 0.71]
+
+[[meshes]]
+file = "platform/lamp.obj"
+albedo = [0.1, 0.1, 0.1]
+emission = [2.55, 2.45, 2.3]
+
+[[meshes]]
+file = "platform/panel.obj"
+albedo = [0.8, 0.8, 0.8]
+emission = [1.0, 0.39, 0.021]
+
+[[meshes]]
+file = "platform/pine.obj"
+albedo = [0.025, 0.36, 0.38]
+
+[[meshes]]
+file = "platform/plaster.obj"
+albedo = [0.8, 0.82, 0.8]
+
+[[meshes]]
+file = "platform/saffron.obj"
+albedo = [0.99, 0.57, 0.024]
+
+[[meshes]]
+file = "platform/slate.obj"
+albedo = [0.12, 0.175, 0.205]
+
+[[meshes]]
+file = "platform/steel.obj"
+albedo = [0.38, 0.46, 0.55]
+
+[[meshes]]
+file = "platform/terracotta.obj"
+albedo = [0.88, 0.18, 0.058]
+
+[[meshes]]
+file = "platform/tile.obj"
+albedo = [0.345, 0.39, 0.43]
+
+[[meshes]]
+file = "platform/timber.obj"
+albedo = [0.62, 0.295, 0.112]
+
+[[meshes]]
+file = "platform/window.obj"
+albedo = [0.14, 0.14, 0.14]
+emission = [0.9, 0.75, 0.54]

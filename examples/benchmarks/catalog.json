@@ -1,0 +1,137 @@
+{
+  "algorithm": "path",
+  "backend": "cpu",
+  "width": 384,
+  "height": 216,
+  "samples": 24,
+  "depth": 3,
+  "seed": 514,
+  "threads": 7,
+  "scenes": {
+    "bistro-exterior": {
+      "scene": "scenes/benchmarks/bistro-exterior.toml",
+      "scene_key": "1930ff0941fe0557ecdd8f4ce2324c5078ac7ed168dc0a81b6df6c25a09325f0",
+      "triangles": 2829208,
+      "mesh_sha256": "36588fc09ecf8608cd1c7860e80c896ef27c60c4ccab6371c22c2e40a3271100",
+      "material": "neutral",
+      "camera": {
+        "eye": [
+          14.612072,
+          4.2931447,
+          -41.8092842
+        ],
+        "target": [
+          14.2939265,
+          4.2237004,
+          -40.8637891
+        ],
+        "up": [
+          -0.0221469,
+          0.9975859,
+          0.0658181
+        ],
+        "fov": 54
+      },
+      "preview_sha256": "10831876cd3804c5f6037418c678e84079f2583244e259b9ed8d88f75b743109"
+    },
+    "bistro-interior": {
+      "scene": "scenes/benchmarks/bistro-interior.toml",
+      "scene_key": "1593f479196c13dba65a7bb6da414d1b29725cced16faf0afe9299fc97a51b64",
+      "triangles": 1043075,
+      "mesh_sha256": "8db9200e30557f07344720e57712ebc10e0225816842dadcf17c8e17ed8218ec",
+      "material": "neutral",
+      "camera": {
+        "eye": [
+          0.0521628,
+          1.4443287,
+          -1.429844
+        ],
+        "target": [
+          1.0448438,
+          1.4070159,
+          -1.5447012
+        ],
+        "up": [
+          0.0370654,
+          0.9993036,
+          -0.0042886
+        ],
+        "fov": 54
+      },
+      "preview_sha256": "e0fdc83dce8457187b0d49acd447698ff53e51f5ed9a78c7601ab84f6b4b75d2"
+    },
+    "emerald-square": {
+      "scene": "scenes/benchmarks/emerald-square.toml",
+      "scene_key": "93f3cbd41bc260856001c590387a65a9e20bd519b2e0867aa999a745ed4dc5b9",
+      "triangles": 9996059,
+      "mesh_sha256": "8231e5cbf113f6f84f06dbf1a72b452a77100fae5d3e5c960c31d5714d16ebeb",
+      "material": "neutral",
+      "camera": {
+        "eye": [
+          -38.3704109,
+          1.4603941,
+          75.72155
+        ],
+        "target": [
+          -38.248543,
+          1.4649608,
+          74.7290142
+        ],
+        "up": [
+          -0.0005565,
+          0.9999895,
+          0.0045326
+        ],
+        "fov": 54
+      },
+      "preview_sha256": "f022176e6c2e7f17e7a420526ff28fcc24a316a32803398cbb092e85b89899b6"
+    },
+    "sponza-intel": {
+      "scene": "scenes/benchmarks/sponza-intel.toml",
+      "scene_key": "5900bbf30e156b019b200c3fa11fa733fb35b78aac77435a022b8f8017920e3e",
+      "triangles": 3746972,
+      "mesh_sha256": "984c6738c434ae6ece047acb69e31e9faf35c8b659039b464f97114058346fc6",
+      "material": "neutral",
+      "camera": {
+        "eye": [
+          -8.8074303,
+          1.5922195,
+          -0.8582578
+        ],
+        "target": [
+          -7.8435194,
+          1.7865332,
+          -0.676274
+        ],
+        "up": [
+          -0.1909406,
+          0.9809395,
+          -0.0360491
+        ],
+        "fov": 54
+      },
+      "preview_sha256": "356b5d0ce3ea42bf7b2672f51b8d96f06af8636d14ad3bece9f26bb6775820d7"
+    },
+    "sponza": {
+      "scene": "scenes/benchmarks/sponza.toml",
+      "scene_key": "8a4c370b31fb30babe30b4168a99a7144f3f3fdf6c5d3b93ba7381c5671590e3",
+      "triangles": 262266,
+      "mesh_sha256": "193a974538d5915bf35fac064e5afc0ed0fa74daf472e66648d2ebdc5089f354",
+      "material": "neutral",
+      "camera": {
+        "eye": [
+          8,
+          1.55,
+          0
+        ],
+        "target": [
+          -5,
+          2.4,
+          0
+        ],
+        "fov": 60
+      },
+      "preview_sha256": "07092093c3e95f558cf26fce42333a7b957db36e5fbec3a18365be4c8474e50b"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+name = "Podział pracy pomiędzy CPU i dwie karty"
+
+[workload]
+algorithm = "path"
+scene = "corridor"
+width = 768
+height = 512
+seed = 514
+samples = [8, 32, 64]
+depths = [2, 5]
+reference_samples = 1024
+reference_depth = 12
+reference_seed = 9086
+reference_threads = 6
+
+[measurement]
+repeats = 7
+warmup = 1
+batch = 1
+sources = []
+profile = "stock"
+save_linear = false
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.060
+keep = 10
+pilot_rows = 64
+pilot_repeats = 2
+order_seed = 747
+
+# These weights illustrate a hypothesis. Calibrate them using individual runs.
+# "cuda" = direct nvcc. For HIP on NVIDIA replace every "cuda" by "nvidia".
+[[plans]]
+name = "CPU 6T"
+devices = [{ backend = "cpu", threads = 6 }]
+
+[[plans]]
+name = "AMD 128"
+devices = [{ backend = "amd", index = 0, block = 128 }]
+
+[[plans]]
+name = "AMD 256"
+devices = [{ backend = "amd", index = 0, block = 256 }]
+
+[[plans]]
+name = "NVIDIA 128"
+devices = [{ backend = "cuda", index = 0, block = 128 }]
+
+[[plans]]
+name = "NVIDIA 256"
+devices = [{ backend = "cuda", index = 0, block = 256 }]
+
+[[plans]]
+name = "AMD + NVIDIA 1 do 1"
+devices = [
+    { backend = "amd", index = 0, block = 256, weight = 1 },
+    { backend = "cuda", index = 0, block = 256, weight = 1 },
+]
+
+[[plans]]
+name = "AMD + NVIDIA 4 do 1"
+devices = [
+    { backend = "amd", index = 0, block = 256, weight = 4 },
+    { backend = "cuda", index = 0, block = 256, weight = 1 },
+]
+
+[[plans]]
+name = "AMD + NVIDIA 1 do 4"
+devices = [
+    { backend = "amd", index = 0, block = 256, weight = 1 },
+    { backend = "cuda", index = 0, block = 256, weight = 4 },
+]
+
+[[plans]]
+name = "CPU + AMD + NVIDIA"
+devices = [
+    { backend = "cpu", threads = 6, weight = 1 },
+    { backend = "amd", index = 0, block = 256, weight = 8 },
+    { backend = "cuda", index = 0, block = 256, weight = 2 },
+]

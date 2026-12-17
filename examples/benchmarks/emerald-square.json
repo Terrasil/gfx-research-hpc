@@ -1,0 +1,11 @@
+{
+  "output": "examples/benchmarks/emerald-square.png",
+  "sha256_rgb32f": "cc04071eb4d199dba370bf339a17f04ebb26d7641b3dece9a0254d6ab0b89c2f",
+  "load_ms": 543.32946,
+  "prepare_ms": 13774.213612,
+  "render_ms": 81270.91026,
+  "total_ms": 95724.063681,
+  "row_counts": {
+    "r0/cpu:0": 216
+  }
+}

@@ -1,0 +1,62 @@
+name = "AO na trzech procesach CPU"
+
+[cluster]
+size = 3
+distinct_hosts = false
+
+[workload]
+algorithm = "ao"
+scene = "cluster"
+width = 132
+height = 83
+seed = 521
+samples = [4, 16]
+depths = [1]
+reference_samples = 128
+reference_depth = 1
+reference_seed = 7832
+reference_threads = 2
+
+[measurement]
+repeats = 3
+warmup = 1
+batch = 1
+sources = []
+profile = "stock"
+save_linear = false
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.080
+keep = 3
+pilot_rows = 13
+pilot_repeats = 2
+order_seed = 511
+
+[[plans]]
+name = "CPU r0"
+devices = [{ rank = 0, backend = "cpu", threads = 2 }]
+
+[[plans]]
+name = "CPU r1 i r2"
+devices = [
+    { rank = 1, backend = "cpu", threads = 2 },
+    { rank = 2, backend = "cpu", threads = 2 },
+]
+
+[[plans]]
+name = "CPU r0, r1 i r2"
+devices = [
+    { rank = 0, backend = "cpu", threads = 2 },
+    { rank = 1, backend = "cpu", threads = 2 },
+    { rank = 2, backend = "cpu", threads = 2 },
+]
+
+[[plans]]
+name = "CPU r0, r1 i r2 w proporcji 1 do 2 do 3"
+devices = [
+    { rank = 0, backend = "cpu", threads = 2, weight = 1 },
+    { rank = 1, backend = "cpu", threads = 2, weight = 2 },
+    { rank = 2, backend = "cpu", threads = 2, weight = 3 },
+]

@@ -1,0 +1,15 @@
+cache = "../../assets/cache/bistro-exterior.bin"
+
+[camera]
+eye = [14.612072, 4.2931447, -41.8092842]
+target = [14.2939265, 4.2237004, -40.8637891]
+up = [-0.0221469, 0.9975859, 0.0658181]
+fov = 54
+
+[environment]
+horizon = [0.98, 0.96, 0.92]
+zenith = [0.80, 0.88, 1.10]
+
+[[lights]]
+position = [12, 6, -36]
+intensity = [29, 23, 18]

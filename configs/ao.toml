@@ -1,0 +1,43 @@
+name = "AO na scenie z 25 kulami"
+
+[workload]
+algorithm = "ao"
+scene = "cluster"
+width = 256
+height = 160
+seed = 521
+samples = [4, 8, 16, 32, 64]
+depths = [1]
+reference_samples = 512
+reference_depth = 1
+reference_seed = 7832
+reference_threads = 4
+
+[measurement]
+repeats = 5
+warmup = 1
+batch = 1
+sources = []
+profile = "stock"
+save_linear = true
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.060
+keep = 5
+pilot_rows = 20
+pilot_repeats = 2
+order_seed = 511
+
+[[plans]]
+name = "CPU 1T"
+devices = [{ backend = "cpu", threads = 1 }]
+
+[[plans]]
+name = "CPU 2T"
+devices = [{ backend = "cpu", threads = 2 }]
+
+[[plans]]
+name = "CPU 4T"
+devices = [{ backend = "cpu", threads = 4 }]

@@ -1,0 +1,18 @@
+cache = "../../assets/cache/subway.bin"
+
+[camera]
+eye = [0, 1.6, 0]
+target = [0, 1.6, -5]
+fov = 62
+
+[environment]
+horizon = [0.98, 0.96, 0.92]
+zenith = [0.80, 0.88, 1.10]
+
+[[lights]]
+position = [0, 2.7, -2]
+intensity = [6, 6, 6]
+
+[[lights]]
+position = [0, 2.7, -8]
+intensity = [6, 6, 6]

@@ -1,0 +1,11 @@
+{
+  "output": "examples/benchmarks/bistro-exterior.png",
+  "sha256_rgb32f": "39ae479d9c0547f60b6191c4234769ed5000ba8911038da84cfc0757a9fe14bd",
+  "load_ms": 156.241301,
+  "prepare_ms": 3987.136764,
+  "render_ms": 21057.612539,
+  "total_ms": 25488.157725,
+  "row_counts": {
+    "r0/cpu:0": 216
+  }
+}

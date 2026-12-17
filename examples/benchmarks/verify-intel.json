@@ -1,0 +1,107 @@
+{
+  "scene": "sponza-intel.toml",
+  "scene_key": "5900bbf30e156b019b200c3fa11fa733fb35b78aac77435a022b8f8017920e3e",
+  "algorithm": "path",
+  "plans": [
+    {
+      "name": "CPU r0 2T",
+      "tolerance": 0.0,
+      "bitwise_match": true,
+      "sparse_bitwise_match": true,
+      "rmse_vs_cpu": 0.0,
+      "sparse_rmse_vs_cpu": 0.0,
+      "sha256": "b65c1778172d6261223240e4fac6586d6916e5f2c36f4bb7964da20df2bb1368",
+      "passed": true
+    },
+    {
+      "name": "CPU r1 2T",
+      "tolerance": 0.0,
+      "bitwise_match": true,
+      "sparse_bitwise_match": true,
+      "rmse_vs_cpu": 0.0,
+      "sparse_rmse_vs_cpu": 0.0,
+      "sha256": "b65c1778172d6261223240e4fac6586d6916e5f2c36f4bb7964da20df2bb1368",
+      "passed": true
+    },
+    {
+      "name": "CPU r0 i r1 po równo",
+      "tolerance": 0.0,
+      "bitwise_match": true,
+      "sparse_bitwise_match": true,
+      "rmse_vs_cpu": 0.0,
+      "sparse_rmse_vs_cpu": 0.0,
+      "sha256": "b65c1778172d6261223240e4fac6586d6916e5f2c36f4bb7964da20df2bb1368",
+      "passed": true
+    },
+    {
+      "name": "CPU r0 i r1 w proporcji 1 do 2",
+      "tolerance": 0.0,
+      "bitwise_match": true,
+      "sparse_bitwise_match": true,
+      "rmse_vs_cpu": 0.0,
+      "sparse_rmse_vs_cpu": 0.0,
+      "sha256": "b65c1778172d6261223240e4fac6586d6916e5f2c36f4bb7964da20df2bb1368",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "cluster": {
+    "size": 2,
+    "hosts": 1,
+    "nodes": [
+      {
+        "rank": 0,
+        "host": "7b957edd73c3",
+        "devices": [
+          "r0/cpu:0"
+        ],
+        "system": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "machine": "x86_64",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 9,
+          "python": "3.12.16",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "source_hash": "28698bcea7fcf7adc4e48074971895d4da831b88e123d44683b36b4a10a6e9fd"
+      },
+      {
+        "rank": 1,
+        "host": "7b957edd73c3",
+        "devices": [
+          "r1/cpu:0"
+        ],
+        "system": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "machine": "x86_64",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 9,
+          "python": "3.12.16",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "source_hash": "28698bcea7fcf7adc4e48074971895d4da831b88e123d44683b36b4a10a6e9fd"
+      }
+    ],
+    "mpi": "Open MPI v5.0.7, package: Debian OpenMPI, ident: 5.0.7, repo rev: v5.0.7, Feb 14, 2025"
+  }
+}

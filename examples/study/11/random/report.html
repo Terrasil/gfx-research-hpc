@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPI na dwóch procesach CPU | GFX Research HPC</title>
+  <style>
+    :root {
+      --ink: #172f39;
+      --muted: #506573;
+      --rule: #d7e1e4;
+      --green: #00745b;
+      --blue: #4467b3;
+      --rust: #b3531c;
+    }
+    * { box-sizing: border-box }
+    body {
+      max-width: 1330px;
+      margin: 0 auto;
+      padding: 0 4vw 32px;
+      color: var(--ink);
+      background: #f3f6f7;
+      font: 14px/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2, p, dl, dd { margin: 0 }
+    h1 { font-size: clamp(24px, 3vw, 36px); letter-spacing: -.04em; overflow-wrap: anywhere }
+    h2 { font-size: 17px; letter-spacing: -.02em }
+    button, select { font: inherit; color: inherit; cursor: pointer }
+    select { background: white; font-size: 13px; border: 1px solid var(--rule); padding: 5px 8px; border-radius: 6px }
+    button { border: none; background: none; padding: 0; font-weight: 650 }
+    button:hover, a:hover { text-decoration: underline }
+    a { color: var(--green); text-decoration: none }
+    :focus-visible { outline: 2px solid #1661c5; outline-offset: 3px }
+    header, nav, .bar, .key, .controls, .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+    }
+    header, .bar { justify-content: space-between }
+    header { padding: 18px 0; border-bottom: 1px solid var(--rule); margin-bottom: 20px }
+    nav, .key, p, dt, small, .controls { color: var(--muted); font-size: 13px }
+    nav { font-weight: 600 }
+    .brand { gap: 10px; font-size: 18px; letter-spacing: -.04em }
+    .brand small { padding-left: 10px; border-left: 1px solid var(--rule); font-weight: 450; letter-spacing: normal }
+    .panel, .overview { border: 1px solid var(--rule); border-radius: 12px; background: white }
+    .overview, .analysis { display: grid; margin: 18px 0 }
+    .overview { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 16px 0 }
+    .overview div { padding: 0 20px; overflow-wrap: anywhere }
+    .overview div + div { border-left: 1px solid var(--rule) }
+    .overview b { font-size: 26px; letter-spacing: -.04em; display: block }
+    .analysis { grid-template-columns: minmax(0, 1.65fr) minmax(345px, 1fr); gap: 18px }
+    .panel { padding: 18px 20px; min-width: 0 }
+    #topology {
+      padding: 12px 16px;
+      margin-top: 16px;
+      border-left: 4px solid var(--green);
+      overflow-wrap: anywhere;
+    }
+    #topology.local { border-left-color: var(--rust) }
+    #topology summary { font-weight: 650; cursor: pointer }
+    #topology summary::marker { color: var(--green) }
+    #topology.local summary::marker { color: var(--rust) }
+    #nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 12px;
+      padding: 12px 0;
+    }
+    #nodes div { background: #f3f6f7; border-radius: 6px; padding: 9px 13px }
+    #nodes dt { color: var(--ink); font-weight: 650 }
+    #nodes dd { color: var(--muted); font-size: 13px }
+    #scope { margin-top: 6px }
+    .key { gap: 6px 14px; font-size: 12px; margin-top: 8px }
+    .front { color: var(--green) }
+    .valid { color: var(--blue) }
+    .over { color: var(--rust) }
+    #plot { display: block; width: 100%; height: 300px; margin: 8px 0; overflow: visible }
+    #plot text { font-size: 12px; fill: var(--muted) }
+    #plot .mark { cursor: pointer }
+    #plot .active, #plot .mark:focus-visible { stroke: var(--ink); stroke-width: 2 }
+    #plot .mark:hover { opacity: .7 }
+    #inspection { display: flex; flex-direction: column; gap: 8px }
+    #plan, #sensors { overflow-wrap: anywhere }
+    #status { font-size: 13px; font-weight: 650 }
+    .preview { margin: auto 0 }
+    #frame {
+      position: relative;
+      height: 210px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #eaf0f2;
+      border-radius: 6px;
+    }
+    #frame img { position: absolute; width: 100%; height: 100%; object-fit: contain }
+    #frame img:not([src]) { display: none }
+    .controls { margin-top: 7px; justify-content: space-between; gap: 6px }
+    .controls span { font-size: 12px }
+    #split { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize }
+    #frame:focus-within { outline: 2px solid #1661c5; outline-offset: 3px }
+    #divider {
+      position: absolute;
+      width: 1px;
+      height: 100%;
+      background: white;
+      box-shadow: 0 0 3px #000b;
+      pointer-events: none;
+    }
+    #divider::after {
+      content: "↔";
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 5px #0005;
+      padding: 2px 6px 4px;
+      font: bold 16px/18px sans-serif;
+    }
+    .readings { display: flex; flex-wrap: wrap; gap: 8px 17px; border-top: 1px solid var(--rule); padding-top: 10px }
+    .readings dd { font-weight: 600 }
+    .scroll { overflow-x: auto; margin: 12px -20px 8px }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e6ecef; text-align: right }
+    th { font-weight: 550; color: var(--muted); background: #f4f7f8 }
+    th:first-child, td:first-child { padding-left: 20px }
+    th:last-child, td:last-child { padding-right: 20px }
+    :is(th,td):is(:first-child,:nth-child(2),:last-child) { text-align: left }
+    tbody tr { cursor: pointer }
+    tbody tr:hover { background: #f5fafb }
+    tbody tr.chosen { background: #e7f5f0; box-shadow: inset 3px 0 var(--green) }
+    td button { font-family: ui-monospace, monospace; color: var(--green) }
+    footer { display: grid; gap: 5px; padding: 16px 0 }
+    [hidden] { display: none !important }
+    @media (max-width: 960px) {
+      .analysis { grid-template-columns: 1fr }
+      .overview { grid-template-columns: 1fr 1fr; row-gap: 16px }
+      .overview div:nth-child(3) { border-left: none }
+      #frame { height: min(50vw, 320px) }
+    }
+    @media (max-width: 540px) {
+      .panel { padding: 14px }
+      .overview div { padding: 0 12px }
+      .scroll { margin-left: -14px; margin-right: -14px }
+      .overview b { font-size: 22px }
+      .brand small, nav { font-size: 12px }
+      .key { gap: 6px 10px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect width="26" height="26" rx="6" fill="#00745b"/>
+        <path d="M5 8l8 -4 8 4 -8 4Z M5 13l8 4 8 -4 M5 18l8 4 8 -4"
+              fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+      <strong>GFX Research HPC</strong>
+      <small>Raport z eksperymentu</small>
+    </div>
+    <nav aria-label="Pliki eksperymentu">
+      <a href="trials.csv" download>Pomiary CSV</a>
+      <a href="summary.csv" download>Wyniki CSV</a>
+      <a href="manifest.json" download>Manifest JSON</a>
+    </nav>
+  </header>
+  <main>
+    <h1>MPI na dwóch procesach CPU</h1>
+    <noscript>Włącz JavaScript, aby zobaczyć wykres i porównać obrazy. Powyżej znajdziesz również wyniki w plikach CSV.</noscript>
+    <p id="context"></p>
+    <section class="panel" id="topology" aria-label="Środowisko MPI" hidden>
+      <details>
+        <summary id="mpiSummary"></summary>
+        <dl id="nodes"></dl>
+        <p id="mpiVersion"></p>
+      </details>
+      <p id="scope" class="over" hidden></p>
+    </section>
+    <dl class="overview" id="overview"></dl>
+    <section class="analysis" id="analysis" aria-label="Analiza konfiguracji">
+      <div class="panel">
+        <div class="bar">
+          <h2>Dokładność a koszt</h2>
+          <select id="axis" aria-label="Wielkość na osi poziomej">
+            <option value="time_ms">Czas [ms]</option>
+            <option value="energy_j">Energia [J]</option>
+          </select>
+        </div>
+        <div class="key">
+          <span class="front">◆ Pareto</span>
+          <span class="valid">● Pozostałe dopuszczalne</span>
+          <span class="over">✕ Poza limitem</span>
+          <span class="over" id="threshold"></span>
+        </div>
+        <svg id="plot" role="group" aria-label="Błąd RMSE w zależności od kosztu"></svg>
+        <p id="caption"></p>
+      </div>
+      <div class="panel" id="inspection">
+        <div class="bar" aria-live="polite">
+          <h2 id="current"></h2>
+          <span id="status"></span>
+        </div>
+        <p id="plan"></p>
+        <div class="preview">
+          <div id="frame">
+            <p id="empty" hidden>Brak podglądu obrazu</p>
+            <img id="reference" alt="Obraz referencyjny">
+            <img id="candidate" alt="Wynik wybranej konfiguracji">
+            <div id="divider"></div>
+            <input id="split" type="range" min="0" max="100" value="50"
+                   aria-label="Położenie granicy między wynikiem z lewej i wzorcem z prawej">
+          </div>
+          <div class="controls" id="controls">
+            <button type="button" id="resultOnly">Wynik</button>
+            <span>Przeciągnij, aby porównać</span>
+            <button type="button" id="referenceOnly">Wzorzec</button>
+          </div>
+          <p id="oneImage" hidden></p>
+        </div>
+        <dl class="readings" id="readings"></dl>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="bar">
+        <h2>Wyniki pełnych obliczeń</h2>
+        <select id="sort" aria-label="Sortowanie rosnące">
+          <option value="time_ms">Najkrótszy czas</option>
+          <option value="rmse">Najmniejszy błąd</option>
+          <option value="energy_j">Najmniejsza energia</option>
+          <option value="id">Identyfikator</option>
+        </select>
+      </div>
+      <div class="scroll">
+        <table aria-label="Pomiary według konfiguracji">
+          <thead id="head"></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p id="help"></p>
+      <p id="transferInfo" hidden>Czas całkowity obejmuje obliczenia, odczyt danych z procesów wykonawczych, zebranie wyników przez MPI i złożenie obrazu. Kolumna „Zebranie RGB” podaje medianę czasu, który proces o randze 0 poświęcił na zebranie i złożenie obrazu. Kolumna „RGB z innych rang” pokazuje liczbę bajtów pikseli przekazanych przez pozostałe procesy MPI na obraz. Mogły one działać na tym samym komputerze.</p>
+    </section>
+  </main>
+  <footer>
+    <p id="sensors"></p>
+    <p>RMSE obliczono dla liniowych wartości RGB z pierwszego wykonania przy stałym ziarnie. Kolejne powtórzenia mierzą zmienność czasu przy identycznym wejściu. Ocena szumu obrazu wymaga dodatkowych ziaren.</p>
+    <p>MAD to mediana bezwzględnych odchyleń od mediany. Czas poszukiwań obejmuje również próby wstępne, rozgrzewkę, odczyt obrazów i obliczanie błędu. Przygotowanie wzorca i eksport obrazów są rozliczane osobno.</p>
+  </footer>
+  <script type="application/json" id="data">{"experiment": "MPI na dwóch procesach CPU", "cluster": {"size": 2, "hosts": 1, "nodes": [{"rank": 0, "host": "7b957edd73c3", "devices": ["r0/cpu:0"], "system": {"os": "Linux-6.18.64-x86_64-with-glibc2.41", "machine": "x86_64", "cpu": "AMD EPYC 9V74 80-Core Processor", "logical_cpus": 9, "python": "3.12.16", "affinity": [0, 1, 2, 3, 4, 5, 6, 7, 8]}, "source_hash": "28698bcea7fcf7adc4e48074971895d4da831b88e123d44683b36b4a10a6e9fd"}, {"rank": 1, "host": "7b957edd73c3", "devices": ["r1/cpu:0"], "system": {"os": "Linux-6.18.64-x86_64-with-glibc2.41", "machine": "x86_64", "cpu": "AMD EPYC 9V74 80-Core Processor", "logical_cpus": 9, "python": "3.12.16", "affinity": [0, 1, 2, 3, 4, 5, 6, 7, 8]}, "source_hash": "28698bcea7fcf7adc4e48074971895d4da831b88e123d44683b36b4a10a6e9fd"}], "mpi": "Open MPI v5.0.7, package: Debian OpenMPI, ident: 5.0.7, repo rev: v5.0.7, Feb 14, 2025"}, "comparison_key": "631fbbc01b3a4402ee7c8641bdb819574c547f89aa2ea53c9b4ca832e0ba2e27", "transfer_key": "7dd08fd0774d98c46180ee4f52b87637acebf0a2652721a5dfc80ab06a7d4755", "algorithm": "path", "scene": "corridor", "scene_key": "corridor", "width": 156, "height": 101, "reference": "reference.png", "reference_time_s": 0.4525229840000975, "max_rmse": 0.09, "objectives": ["time_ms", "rmse"], "strategy": "random", "sources": [], "repeats": 3, "batch": 1, "search_time_s": 0.7652033640006266, "image_export_time_s": 0.1540574269993158, "measured_time_s": 0.295557959, "measured_energy_j": null, "rows": [{"id": "c011", "plan": "CPU r0 i r1 po równo", "samples": 12, "depth": 1, "time_ms": 13.847481, "mad_ms": 2.9146490000000007, "energy_j": null, "rmse": 0.11596167946942156, "feasible": false, "pareto": false, "preview": "images/c011.png", "sha256": "21aa327b3063259b1c8e5e8d69d849f18896b3c113a4052e3b4981d356ad69dc", "collect_ms": 0.136255, "remote_bytes": 93600}, {"id": "c002", "plan": "CPU r1 2T", "samples": 2, "depth": 1, "time_ms": 4.400184, "mad_ms": 0.22270600000000051, "energy_j": null, "rmse": 0.19089637585020588, "feasible": false, "pareto": false, "preview": "images/c002.png", "sha256": "5ec53d33806edf2f5cdad7719606a25a61d99aa4214b18056628900d789b183f", "collect_ms": 0.25919, "remote_bytes": 189072}, {"id": "c014", "plan": "CPU r1 2T", "samples": 12, "depth": 3, "time_ms": 31.659703, "mad_ms": 0.45429400000000086, "energy_j": null, "rmse": 0.06680940559624403, "feasible": true, "pareto": true, "preview": "images/c014.png", "sha256": "97672587b7ec54cd651e2f835d34bd8a72601ffae18de1ea1960a398de3f2a4e", "collect_ms": 0.28591, "remote_bytes": 189072}, {"id": "c013", "plan": "CPU r0 2T", "samples": 12, "depth": 3, "time_ms": 40.062953, "mad_ms": 1.6904109999999974, "energy_j": null, "rmse": 0.06680940559624403, "feasible": true, "pareto": false, "preview": "images/c013.png", "sha256": "97672587b7ec54cd651e2f835d34bd8a72601ffae18de1ea1960a398de3f2a4e", "collect_ms": 0.078918, "remote_bytes": 0}]}</script>
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const data = JSON.parse(byId("data").textContent);
+    const rows = data.rows;
+    const valid = rows.filter(row => row.feasible);
+    const hasEnergy = rows.some(row => row.energy_j != null);
+    const hasTransfers = data.cluster != null && rows.some(row => row.collect_ms != null);
+    const pathTracing = data.algorithm === "path";
+    const objectives = {time_ms: "czas", rmse: "RMSE", energy_j: "energia"};
+    const number = new Intl.NumberFormat("pl-PL", {maximumSignificantDigits: 5});
+    const fmt = value => value == null ? "brak" : number.format(value);
+    const bytes = value => value == null ? "brak" : value.toLocaleString("pl-PL");
+    const category = row => row.pareto ? "front" : row.feasible ? "valid" : "over";
+    const labels = {front: "Pareto", valid: "Dopuszczalna", over: "Poza limitem"};
+    const statusOf = row => labels[category(row)];
+    let selected;
+
+    function element(tag, parent, text) {
+      const item = document.createElement(tag);
+      if (text != null) item.textContent = text;
+      parent.append(item);
+      return item;
+    }
+
+    function metric(list, name, value, note = null) {
+      const group = element("div", list);
+      element("dt", group, name);
+      const detail = element("dd", group);
+      element("b", detail, value);
+      if (note != null) element("small", detail, note);
+    }
+
+    function showTopology(cluster) {
+      if (!cluster) return;
+      const panel = byId("topology");
+      panel.hidden = false;
+      byId("mpiSummary").textContent =
+        `MPI · Liczba procesów ${cluster.size} · Liczba hostów ${cluster.hosts} · Rozmieszczenie urządzeń`;
+      if (cluster.hosts === 1 && cluster.size > 1) {
+        panel.classList.add("local");
+        byId("scope").hidden = false;
+        byId("scope").textContent =
+          "Wszystkie procesy MPI działały na jednym hoście. Pomiar lokalny nie sprawdza komunikacji między komputerami.";
+      }
+      for (const node of cluster.nodes) {
+        const group = element("div", byId("nodes"));
+        element("dt", group, `Ranga ${node.rank} · ${node.host}`);
+        for (const device of node.devices) element("dd", group, device);
+        if (!node.devices.length) element("dd", group, "Brak przypisanych urządzeń");
+      }
+      byId("mpiVersion").textContent = cluster.mpi;
+      if (hasTransfers) {
+        byId("transferInfo").hidden = false;
+        byId("sort").add(new Option("Najkrótsze zebranie RGB", "collect_ms"));
+        byId("sort").add(new Option("Najmniej danych z innych rang", "remote_bytes"));
+      }
+    }
+
+    function overview() {
+      const algorithm = pathTracing ? "Śledzenie ścieżek" : "Okluzja otoczenia";
+      byId("context").textContent = [
+        algorithm, `scena ${data.scene}`, `${data.width} × ${data.height} px`, `strategia ${data.strategy}`
+      ].join("   ·   ");
+      const cards = byId("overview");
+      metric(cards, "Pełne konfiguracje", rows.length, `Liczba powtórzeń ${data.repeats}`);
+      metric(cards, "Spełniają próg", valid.length, `RMSE ≤ ${fmt(data.max_rmse)}`);
+      metric(cards, "Na froncie Pareto", rows.filter(row => row.pareto).length,
+             data.objectives.map(key => objectives[key]).join(", "));
+      metric(cards, "Czas poszukiwań", `${fmt(data.search_time_s)} s`, "Bez przygotowania wzorca");
+      byId("sensors").textContent = data.sources.length
+        ? `Źródła pomiaru energii obejmują ${data.sources.join(", ")}.`
+        : "Nie mierzono energii. Wartość w dżulach pozostaje nieznana.";
+      if (!hasEnergy) {
+        byId("axis").hidden = true;
+        byId("sort").querySelector('[value="energy_j"]').remove();
+      }
+      byId("help").textContent = valid.length
+        ? "Wybierz wiersz lub punkt, aby porównać obraz ze wzorcem. Front Pareto dotyczy wyłącznie zmierzonych konfiguracji spełniających próg i wybranych kryteriów."
+        : "Żadna z ocenionych konfiguracji nie spełnia progu dokładności.";
+    }
+
+    function renderTable() {
+      const columns = [
+        ["id", "ID"], ["plan", "Plan"], ["samples", "Próbki/piksel"],
+        ...(pathTracing ? [["depth", "Głębokość"]] : []),
+        ["time_ms", "Mediana czasu [ms]"], ["mad_ms", "MAD [ms]"],
+        ...(hasTransfers ? [["collect_ms", "Zebranie RGB [ms]"], ["remote_bytes", "RGB z innych rang [B]"]] : []),
+        ...(hasEnergy ? [["energy_j", "Mediana energii [J]"]] : []),
+        ["rmse", "RMSE"], ["status", "Ocena"]
+      ];
+      byId("head").replaceChildren();
+      const head = element("tr", byId("head"));
+      for (const [, title] of columns) {
+        element("th", head, title).scope = "col";
+      }
+
+      const sortKey = byId("sort").value;
+      const ordered = [...rows].sort((a, b) => {
+        if (sortKey === "id") return a.id.localeCompare(b.id);
+        return (a[sortKey] ?? Infinity) - (b[sortKey] ?? Infinity);
+      });
+      const body = byId("results");
+      body.replaceChildren();
+      for (const row of ordered) {
+        const tr = element("tr", body);
+        tr.classList.toggle("chosen", row === selected);
+        tr.onclick = () => selectRow(row);
+        for (const [key] of columns) {
+          const td = element("td", tr);
+          if (key === "id") {
+            const button = element("button", td, row.id);
+            button.setAttribute("aria-label", `Pokaż konfigurację ${row.id}`);
+          } else if (key === "status") {
+            td.className = category(row);
+            td.textContent = statusOf(row);
+          } else if (key === "remote_bytes") {
+            td.textContent = bytes(row[key]);
+          } else {
+            td.textContent = key === "plan" ? row.plan : fmt(row[key]);
+            if (row[key] != null) td.title = String(row[key]);
+          }
+        }
+      }
+    }
+
+    function splitAt(value) {
+      byId("split").value = value;
+      byId("candidate").style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+      byId("divider").style.left = `${value}%`;
+      byId("divider").hidden = value <= 0 || value >= 100;
+      byId("split").setAttribute("aria-valuetext", `${value}% wyniku`);
+    }
+
+    function setImage(id, url) {
+      const img = byId(id);
+      if (url) img.src = url;
+      else img.removeAttribute("src");
+    }
+
+    function updatePreview() {
+      const reference = byId("reference").hasAttribute("src");
+      const candidate = byId("candidate").hasAttribute("src");
+      const both = reference && candidate;
+      byId("controls").hidden = !both;
+      byId("split").hidden = !both;
+      byId("empty").hidden = reference || candidate;
+      byId("oneImage").hidden = reference === candidate;
+      byId("oneImage").textContent = reference ? "Dostępny tylko wzorzec" : "Dostępny tylko wynik";
+      splitAt(both ? byId("split").value : 100);
+    }
+
+    function sampleCount(n) {
+      if (n === 1) return "1 próbka";
+      const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
+      return n + (few ? " próbki" : " próbek");
+    }
+
+    function selectRow(row) {
+      selected = row;
+      byId("current").textContent = `Konfiguracja ${row.id}`;
+      byId("status").className = category(row);
+      byId("status").textContent = statusOf(row);
+      const depth = pathTracing ? ` · głębokość ${row.depth}` : "";
+      byId("plan").textContent = `${row.plan} · ${sampleCount(row.samples)} na piksel${depth}`;
+      const readings = byId("readings");
+      readings.replaceChildren();
+      metric(readings, "Czas [ms]", fmt(row.time_ms));
+      metric(readings, "MAD [ms]", fmt(row.mad_ms));
+      metric(readings, "RMSE", fmt(row.rmse));
+      if (hasEnergy) metric(readings, "Energia [J]", fmt(row.energy_j));
+      if (hasTransfers) {
+        metric(readings, "Zebranie RGB [ms]", fmt(row.collect_ms));
+        metric(readings, "RGB z innych rang [B]", bytes(row.remote_bytes));
+      }
+      setImage("candidate", row.preview);
+      updatePreview();
+      for (const tr of byId("results").rows) {
+        tr.classList.toggle("chosen", tr.cells[0].textContent === row.id);
+      }
+      for (const point of byId("plot").querySelectorAll(".mark")) {
+        const active = point.dataset.id === row.id;
+        point.classList.toggle("active", active);
+        point.setAttribute("aria-pressed", active);
+      }
+    }
+
+    function svg(tag, attrs, parent = byId("plot"), text = null) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      if (text != null) node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+
+    function marker(row, x, y, value) {
+      const detail = `${row.id} · ${row.plan} · ${value} · RMSE ${fmt(row.rmse)} · ${statusOf(row)}`;
+      const group = svg("g", {
+        transform: `translate(${x} ${y})`,
+        role: "button", tabindex: 0, "aria-label": detail,
+        "aria-pressed": row === selected, "data-id": row.id,
+        class: `mark ${category(row)} ${row === selected ? "active" : ""}`
+      });
+      svg("title", {}, group, detail);
+      svg("circle", {r: 9, fill: "transparent"}, group);
+      if (row.pareto) {
+        svg("path", {d: "M0 -7L7 0 0 7 -7 0Z", fill: "currentColor", stroke: "white"}, group);
+      } else if (row.feasible) {
+        svg("circle", {r: 5, fill: "currentColor", stroke: "white"}, group);
+      } else {
+        svg("path", {d: "M-4 -4L4 4M-4 4L4 -4", stroke: "currentColor", "stroke-width": 2.5}, group);
+      }
+      group.onclick = () => selectRow(row);
+      group.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectRow(row);
+        }
+      };
+    }
+
+    function drawPlot() {
+      const plot = byId("plot");
+      plot.replaceChildren();
+      const key = byId("axis").value;
+      const timing = key === "time_ms";
+      const points = rows.filter(row => row[key] != null);
+      const left = 71, top = 27, bottom = plot.clientHeight - 48;
+      const right = plot.clientWidth - 23;
+      const xMax = Math.max(...points.map(row => row[key] + (timing ? row.mad_ms : 0))) * 1.08 || 1;
+      const largestError = Math.max(...points.map(row => row.rmse));
+      const drawLimit = data.max_rmse <= 1.5 * largestError;
+      const yMax = Math.max(largestError, drawLimit ? data.max_rmse : 0) * 1.1 || 1;
+      const x = value => left + (right - left) * value / xMax;
+      const y = value => bottom - (bottom - top) * value / yMax;
+      const tick = value => value.toLocaleString("pl-PL", {maximumSignificantDigits: 3});
+      const ticks = right - left < 360 ? 3 : 5;
+      for (let i = 0; i <= 5; i++) {
+        const value = yMax * i / 5;
+        svg("line", {x1: left, x2: right, y1: y(value), y2: y(value), stroke: "#dce5e8"});
+        svg("text", {x: left - 8, y: y(value) + 4, "text-anchor": "end"}, plot, tick(value));
+      }
+      for (let i = 0; i <= ticks; i++) {
+        const value = xMax * i / ticks;
+        svg("text", {x: x(value), y: bottom + 19, "text-anchor": "middle"}, plot, tick(value));
+      }
+      svg("text", {x: left, y: 13}, plot, "RMSE w liniowym RGB");
+      svg("text", {x: (left + right) / 2, y: bottom + 43, "text-anchor": "middle"},
+          plot, timing ? "Mediana czasu [ms]" : "Energia [J]");
+      byId("threshold").textContent = drawLimit ? `╌ Próg ${fmt(data.max_rmse)}` : "";
+      if (drawLimit) {
+        const limit = y(data.max_rmse);
+        svg("line", {
+          x1: left, x2: right, y1: limit, y2: limit,
+          stroke: "var(--rust)", "stroke-dasharray": "5 4"
+        });
+      }
+      if (timing) {
+        for (const row of points) {
+          svg("line", {
+            x1: x(Math.max(0, row.time_ms - row.mad_ms)), x2: x(row.time_ms + row.mad_ms),
+            y1: y(row.rmse), y2: y(row.rmse), stroke: "#90a3b0", "stroke-width": 2
+          });
+        }
+      }
+      for (const row of points) {
+        marker(row, x(row[key]), y(row.rmse), `${fmt(row[key])} ${timing ? "ms" : "J"}`);
+      }
+      const note = timing
+        ? "Poziome odcinki pokazują medianę ± MAD. Nie są przedziałami ufności."
+        : "Punkty pokazują medianę energii z powtórzeń dla każdej konfiguracji z odczytem.";
+      byId("caption").textContent = note + (drawLimit ? "" : " Próg RMSE leży powyżej skali wykresu.");
+    }
+
+    showTopology(data.cluster);
+    overview();
+    renderTable();
+    if (rows.length === 0) {
+      byId("analysis").hidden = true;
+      byId("sort").hidden = true;
+      byId("help").textContent = "Brak pełnych pomiarów.";
+    } else {
+      byId("axis").onchange = drawPlot;
+      byId("sort").onchange = renderTable;
+      byId("split").oninput = event => splitAt(event.target.value);
+      byId("resultOnly").onclick = () => splitAt(100);
+      byId("referenceOnly").onclick = () => splitAt(0);
+      for (const id of ["reference", "candidate"]) {
+        byId(id).onerror = () => {
+          byId(id).removeAttribute("src");
+          updatePreview();
+        };
+      }
+      setImage("reference", data.reference);
+      const candidates = valid.length ? valid : rows;
+      const key = valid.length ? "time_ms" : "rmse";
+      selectRow(candidates.reduce((a, b) => a[key] < b[key] ? a : b));
+      drawPlot();
+      new ResizeObserver(drawPlot).observe(byId("plot"));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+seed,strategy,retained,grid_count,pareto_recall,time_retained_regret,time_selected_regret,selected_id,selected_feasible_on_grid,energy_selected_regret,grid_search_time_s,search_time_s,ratio_search_time_s,grid_measured_time_s,measured_time_s,ratio_measured_time_s,grid_measured_energy_j,measured_energy_j,ratio_measured_energy_j
+11,random,4,16,0.0,0.6428000311155708,0.6428000311155708,c014,True,,1.6139637370015407,0.7652033640006266,0.4741143474649803,0.6663914519999999,0.295557959,0.4435200333271982,,,
+11,pilot,4,16,1.0,0.0,0.0,c015,True,,1.6139637370015407,1.9014420499997868,1.1781194375112356,0.6663914519999999,0.7932606240000002,1.1903823520233274,,,
+11,transfer,4,16,1.0,0.0,0.0,c015,True,,1.6139637370015407,0.443705961998603,0.27491693389774063,0.6663914519999999,0.18865982,0.2831066026339126,,,

@@ -1,0 +1,58 @@
+name = "Galeria OBJ na dwóch procesach MPI"
+
+[cluster]
+size = 2
+# Set to true to reject two ranks placed on one host.
+distinct_hosts = false
+
+[workload]
+algorithm = "path"
+scene = "../scenes/gallery.toml"
+width = 176
+height = 99
+seed = 514
+samples = [4, 16]
+depths = [2, 5]
+reference_samples = 128
+reference_depth = 8
+reference_seed = 9086
+reference_threads = 2
+
+[measurement]
+repeats = 3
+warmup = 1
+batch = 1
+sources = []
+profile = "stock"
+save_linear = false
+
+[search]
+strategy = "grid"
+objectives = ["time_ms", "rmse"]
+max_rmse = 0.150
+keep = 4
+pilot_rows = 17
+pilot_repeats = 2
+order_seed = 747
+
+[[plans]]
+name = "CPU r0 2T"
+devices = [{ rank = 0, backend = "cpu", threads = 2 }]
+
+[[plans]]
+name = "CPU r1 2T"
+devices = [{ rank = 1, backend = "cpu", threads = 2 }]
+
+[[plans]]
+name = "CPU r0 i r1 po równo"
+devices = [
+    { rank = 0, backend = "cpu", threads = 2, weight = 1 },
+    { rank = 1, backend = "cpu", threads = 2, weight = 1 },
+]
+
+[[plans]]
+name = "CPU r0 i r1 w proporcji 1 do 2"
+devices = [
+    { rank = 0, backend = "cpu", threads = 2, weight = 1 },
+    { rank = 1, backend = "cpu", threads = 2, weight = 2 },
+]

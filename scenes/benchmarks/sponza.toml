@@ -1,0 +1,22 @@
+cache = "../../assets/cache/sponza.bin"
+
+[camera]
+eye = [8, 1.55, 0]
+target = [-5, 2.4, 0]
+fov = 60
+
+[environment]
+horizon = [0.98, 0.96, 0.92]
+zenith = [0.80, 0.88, 1.10]
+
+[[lights]]
+position = [4, 4, 0]
+intensity = [22, 19, 15]
+
+[[lights]]
+position = [-3, 5, -0.5]
+intensity = [21, 23, 27]
+
+[[lights]]
+position = [-9, 3, 0]
+intensity = [17, 13, 9]

@@ -1,0 +1,13 @@
+build/
+results/
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.ruff_cache/
+deploy/hosts
+*.log
+assets/
+*.mesh
+*.mesh.json

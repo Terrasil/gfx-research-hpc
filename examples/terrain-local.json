@@ -1,0 +1,30 @@
+{
+  "numpy": "2.3.5",
+  "mpi": null,
+  "width": 256,
+  "height": 256,
+  "input": null,
+  "seed": 514,
+  "dtype": "float64",
+  "threshold": 0.05,
+  "rate": 0.2,
+  "steps": 40,
+  "warmup": 1,
+  "ranks": [
+    {
+      "rank": 0,
+      "host": "7b957edd73c3",
+      "rows": 256,
+      "loop_s": 0.07254866000039328,
+      "halo_s": 0.00024729000415391056,
+      "sum_before": 169145.5386746552,
+      "sum_after": 169145.5386746552
+    }
+  ],
+  "loop_max_s": 0.07254866000039328,
+  "halo_max_s": 0.00024729000415391056,
+  "halo_payload_bytes": 0,
+  "updates_per_s": 36133541.267141104,
+  "sum_drift": 0.0,
+  "root_total_s": 0.13785417599956418
+}

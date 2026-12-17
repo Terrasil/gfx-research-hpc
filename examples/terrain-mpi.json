@@ -1,0 +1,50 @@
+{
+  "numpy": "2.3.5",
+  "mpi": "Open MPI v5.0.7, package: Debian OpenMPI, ident: 5.0.7, repo rev: v5.0.7, Feb 14, 2025",
+  "width": 256,
+  "height": 256,
+  "input": null,
+  "seed": 514,
+  "dtype": "float64",
+  "threshold": 0.05,
+  "rate": 0.2,
+  "steps": 40,
+  "warmup": 1,
+  "ranks": [
+    {
+      "rank": 0,
+      "host": "7b957edd73c3",
+      "rows": 86,
+      "loop_s": 1.059737987000517,
+      "halo_s": 0.9772871510022014,
+      "sum_before": 56451.30213468383,
+      "sum_after": 56488.59426490512
+    },
+    {
+      "rank": 1,
+      "host": "7b957edd73c3",
+      "rows": 85,
+      "loop_s": 1.1242006789998413,
+      "halo_s": 0.9969069859971569,
+      "sum_before": 56187.725220630906,
+      "sum_after": 56168.9737043551
+    },
+    {
+      "rank": 2,
+      "host": "7b957edd73c3",
+      "rows": 85,
+      "loop_s": 1.0983772239997052,
+      "halo_s": 0.998192901004586,
+      "sum_before": 56506.51131934047,
+      "sum_after": 56487.97070539497
+    }
+  ],
+  "loop_max_s": 1.1242006789998413,
+  "halo_max_s": 0.998192901004586,
+  "halo_payload_bytes": 327680,
+  "updates_per_s": 2331825.6686450285,
+  "sum_drift": 0.0,
+  "root_total_s": 1.3687086599993563,
+  "rmse": 0.0,
+  "max_abs_error": 0.0
+}

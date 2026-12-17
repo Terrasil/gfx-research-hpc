@@ -1,0 +1,15 @@
+cache = "../../assets/cache/emerald-square.bin"
+
+[camera]
+eye = [-38.3704109, 1.4603941, 75.72155]
+target = [-38.248543, 1.4649608, 74.7290142]
+up = [-0.0005565, 0.9999895, 0.0045326]
+fov = 54
+
+[environment]
+horizon = [0.98, 0.96, 0.92]
+zenith = [0.80, 0.88, 1.10]
+
+[[lights]]
+position = [-38, 5, 72]
+intensity = [13, 13, 13]
