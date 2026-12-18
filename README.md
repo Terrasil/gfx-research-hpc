@@ -2,29 +2,29 @@
 
 **Multi-objective optimization of parallel rendering on heterogeneous HPC systems**
 
-Jak dobrać liczbę próbek, głębokość ścieżek i podział pracy między CPU i GPU, żeby koszt strojenia nie przekreślił oszczędności? Projekt pozwala porównać czas i energię potrzebne do uzyskania obrazu przy ustalonym progu błędu. Decyzję można sprawdzić na pełnej klatce z niezależnym ziarnem losowym.
+How should you choose the sample count, path depth, and workload split between CPUs and GPUs so that tuning costs do not outweigh the savings? This project lets you compare the time and energy required to render an image at a given error threshold. You can validate the chosen configuration on a full frame using an independent random seed.
 
-Python odpowiada za doświadczenia, pomiary i MPI. C++17, HIP i CUDA realizują path tracing oraz ambient occlusion (AO). Osobna biblioteka [HIPHPCLib](https://github.com/Terrasil/hiphpclib) udostępnia wspólne mechanizmy wykonania i pomiarów. Sceny, algorytmy i hipotezy należą do tego projektu.
+Python manages experiments, measurements, and MPI communication. C++17, HIP, and CUDA implement path tracing and ambient occlusion (AO). A separate library, [HIPHPCLib](https://github.com/Terrasil/hiphpclib), provides shared execution and measurement tools. This project contains the scenes, algorithms, and research hypotheses.
 
-[Uruchomienie](#uruchomienie) · [Pomiary](examples/README.md) · [Protokół badań](docs/plan.md) · [Temat rozprawy](docs/rozprawa.md) · [Hipotezy i metodyka](docs/badania.md) · [Klaster i Slurm](docs/klaster.md)
+[Getting started](#getting-started) · [Measurements](examples/README.md) · [Research protocol](docs/plan.md) · [Dissertation topic](docs/rozprawa.md) · [Hypotheses and methodology](docs/badania.md) · [Clusters and Slurm](docs/klaster.md)
 
-## Sceny do badań
+## Benchmark scenes
 
 | Intel New Sponza | Amazon Bistro Interior |
 | --- | --- |
 | ![Intel New Sponza](examples/benchmarks/sponza-intel.png) | ![Amazon Bistro Interior](examples/benchmarks/bistro-interior.png) |
 | **NVIDIA Emerald Square** | **Amazon Bistro Exterior** |
 | ![NVIDIA Emerald Square](examples/benchmarks/emerald-square.png) | ![Amazon Bistro Exterior](examples/benchmarks/bistro-exterior.png) |
-| **Subway R46 Platform · peron** | **Subway R46 Train · wnętrze wagonu** |
-| ![Peron przy wagonie R46](examples/benchmarks/subway-platform.png) | ![Wnętrze wagonu R46](examples/benchmarks/subway-train.png) |
+| **Subway R46 · Platform** | **Subway R46 · Train interior** |
+| ![Platform beside an R46 subway car](examples/benchmarks/subway-platform.png) | ![Interior of an R46 subway car](examples/benchmarks/subway-train.png) |
 
-Wszystkie podglądy powstały w tym rendererze na CPU przy 384 × 216 pikselach, 24 próbkach na piksel i limicie głębokości 3. Zastosowano wspólny materiał rozproszony bez tekstur. W obu ujęciach [metra R46](docs/subway.md) zmienia się tylko kamera. Sześć kadrów obejmuje cztery rodziny scen i pięć buforów geometrii. [Źródła, autorzy, licencje i zmiany w modelach](docs/katalog.md) dotyczą również tych podglądów.
+The project's CPU renderer produced all previews at 384 × 216 pixels with 24 samples per pixel and a maximum path depth of 3. All scenes use the same untextured diffuse material. Only the camera changes between the two [R46 subway views](docs/subway.md). The six views cover four scene families and use five geometry buffers. The [model sources, credits, licenses, and modifications](docs/katalog.md) also apply to these previews.
 
-## Uruchomienie
+## Getting started
 
-Umieść katalogi `hiphpclib` i `gfx-research-hpc` obok siebie. Rozpakuj `gfx-hpc-scenes.zip` **w katalogu z plikiem `run.py`**. Jeśli masz już poprzedni komplet czterech widoków, wystarczy dołożyć `subway-r46.zip` w tym samym miejscu. Zasoby pozostają poza Git. [Katalog scen](docs/katalog.md) opisuje również konwersję ze źródeł.
+Place the `hiphpclib` and `gfx-research-hpc` directories side by side. Extract `gfx-hpc-scenes.zip` **into the directory containing `run.py`**. If you already have the previous set of four views, just extract `subway-r46.zip` into the same directory. Scene assets stay outside Git. The [scene catalog](docs/katalog.md) also explains how to convert the original models.
 
-W aktywnym środowisku Python 3.11 lub nowszym, z kompilatorem C++17, wykonaj poniższe polecenia w katalogu projektu. W systemie Linux zamień `py` na `python3`.
+With a Python 3.11 or later environment active and a C++17 compiler available, run the following commands from the project root. On Linux, replace `py` with `python3`.
 
 ```powershell
 py -m pip install ../hiphpclib
@@ -34,9 +34,9 @@ py run.py render assets/views/subway-platform.toml --width 384 --height 216 --sa
 py run.py render assets/views/subway-train.toml --width 384 --height 216 --samples 24 --depth 3 --seed 514 --out results/train.png
 ```
 
-`experiments.catalog` sprawdza sześć widoków i zwraca błąd przy braku zasobu. Domyślna lista nie zawiera modeli zastępczych. Do własnego ujęcia użyj [opisu scen i API](docs/sceny.md).
+`experiments.catalog` checks all six views and returns an error if any asset is missing. The default list contains no placeholder models. To set up your own view, see the [scene format and API guide](docs/sceny.md).
 
-## Pierwsze doświadczenie na CPU
+## First CPU experiment
 
 ```powershell
 py run.py test
@@ -45,24 +45,24 @@ py -m experiments.replay results/smoke --budget-ms 2000 --max-rmse 0.20 --fixed 
 py -m experiments.live --view bistro-interior --policy pilot --max-rmse 0.20 --out results/live
 ```
 
-Do krótkiego sprawdzenia dodaj `--views subway-platform subway-train --algorithms path` do polecenia `measure`. Każdy przebieg wymaga nowego katalogu wyjściowego. [Profil kontrolny](configs/research/smoke.toml) celowo używa tylko 48 × 27 pikseli. Odtworzenie samych decyzji z dołączonych wyników jest możliwe bez modeli i bez ponownego renderowania.
+For a quick check, add `--views subway-platform subway-train --algorithms path` to the `measure` command. Each run requires a new output directory. The [smoke test profile](configs/research/smoke.toml) deliberately uses a resolution of just 48 × 27 pixels. You can replay the configuration decisions from the included results without loading any models or rendering again.
 
 ```powershell
 py -m experiments.replay examples/pilot --budget-ms 2000 --max-rmse 0.20 --fixed c004 --draws 10 --out results/replay
 ```
 
-| Moduł | Co sprawdza |
+| Module | What it checks |
 | --- | --- |
-| [measure](experiments/measure.py) | Klatka i wybrane wiersze, osobne referencje do strojenia i audytu, czas oraz opcjonalne odczyty energii |
-| [replay](experiments/replay.py) | Wybór przy limicie sekund lub dżuli, porażki, transfer, fronty Pareto i liczba użyć planu potrzebna do odzyskania kosztu prób |
-| [live](experiments/live.py) | Pojedyncze wykonanie od otwarcia okna pomiarowego po wybór i zapis obrazu, opcjonalne oczekiwanie do terminu |
-| [validation](experiments/validation.py) | Porównanie różnych podziałów pracy z CPU przy identycznych próbkach, dla pełnego obrazu i części wierszy |
-| [scaling](experiments/scaling.py) | Skalowanie silne i słabe względem liczby próbek, czas zbierania danych i nierównowaga pracy |
-| [audit](tools/audit.py) | Błąd całej klatki i najgorszego kafla, szum referencji i zmiana wyniku po zwiększeniu głębokości |
+| [measure](experiments/measure.py) | Full frames and selected rows, separate reference images for tuning and auditing, execution time, and optional energy readings |
+| [replay](experiments/replay.py) | Configuration selection within a time or energy budget, failures, transfer between tasks, Pareto fronts, and the number of times a plan must be used to recover the cost of the trials |
+| [live](experiments/live.py) | A single run from the start of the measurement window through configuration selection and image output, with an option to wait until the deadline |
+| [validation](experiments/validation.py) | Comparison of different workload splits against a CPU baseline using identical samples for both full frames and selected rows |
+| [scaling](experiments/scaling.py) | Strong scaling, weak scaling by sample count, time spent gathering results, and load imbalance |
+| [audit](tools/audit.py) | Full-frame and worst-tile errors, reference image noise, and the change in output when path depth increases |
 
-## Praca rozproszona
+## Distributed execution
 
-Przygotuj zgodne środowiska MPI, Pythona, bibliotekę, binaria urządzeń i bufory na wszystkich węzłach. Poniżej test dwóch procesów na jednym komputerze z Open MPI.
+Set up compatible MPI and Python environments on every node, along with the library, device binaries, and scene buffers. The following Open MPI test runs two processes on a single machine.
 
 ```bash
 python3 -m pip install -r requirements-mpi.txt
@@ -70,24 +70,24 @@ mpiexec -n 2 --bind-to none python3 -m experiments.validation --out results/vali
 mpiexec -n 2 --bind-to none python3 -m experiments.measure --mpi --profile configs/research/mpi-check.toml --views subway-train --algorithms path --out results/mpi
 ```
 
-Przykłady na odrębne węzły zawierają [profil CPU](configs/research/cluster-cpu.toml) i [profil AMD oraz NVIDIA](configs/research/cluster-gpu.toml). Wymuszają różne hosty. Sprawdź [uruchomienie na klastrze](docs/klaster.md), [skalowanie](docs/skalowanie.md) oraz [pomiar energii](docs/energia.md). Oddzielny [przykład erozji termicznej](docs/teren.md) służy do badania wymiany brzegów.
+The [CPU profile](configs/research/cluster-cpu.toml) and the [AMD and NVIDIA profile](configs/research/cluster-gpu.toml) provide examples for separate nodes. Both require distinct hosts. See the guides to [running on a cluster](docs/klaster.md), [scaling](docs/skalowanie.md), and [energy measurement](docs/energia.md). A separate [thermal erosion example](docs/teren.md) lets you study boundary data exchange.
 
-## Co obejmują wyniki
+## What the results cover
 
-W [przykładach](examples/README.md) są surowe pomiary na CPU, walidacja MPI na jednym hoście i odtworzenie decyzji przy zadanym budżecie. Brak licznika daje `null`. Polecenia `measure` i `live` z opcją `--require-energy` odrzucają profil bez źródeł energii. Przed badaniem na GPU i na wielu fizycznych węzłach trzeba zweryfikować konfigurację sprzętu i liczników.
+The [examples](examples/README.md) include raw CPU measurements, MPI validation on a single host, and a replay of configuration decisions under a specified budget. If no energy counter is available, the energy reading is `null`. The `measure` and `live` commands with `--require-energy` reject profiles without energy sources. Verify the hardware and energy counter configuration before running experiments on GPUs or across multiple physical nodes.
 
-## AMD, NVIDIA i obie karty jednocześnie
+## Running on AMD, NVIDIA, or both GPUs together
 
-Główny zestaw przykładowy to CPU, HIP dla AMD i natywna CUDA dla NVIDIA. Każdy backend działa w osobnym procesie. Kod geometrii, kamery, materiałów i całki jest wspólny. Kompilacja wersji CPU nie wymaga żadnego SDK GPU.
+The main example uses the CPU, HIP for AMD, and native CUDA for NVIDIA. Each backend runs in a separate process. All backends share the geometry, camera, material, and integration code. Building the CPU backend requires no GPU SDK.
 
-| Cel | Polecenie | Narzędzia |
+| Target | Command | Tools |
 | --- | --- | --- |
-| CPU | `py run.py build cpu` | C++17, np. MinGW-w64 GCC |
-| AMD | `py run.py build amd` | HIP SDK lub ROCm z `hipcc` i obsługiwaną kartą |
-| NVIDIA | `py run.py build cuda` | CUDA Toolkit z `nvcc` i obsługiwanym przez niego kompilatorem hosta |
-| NVIDIA przez HIP | `python3 run.py build nvidia` | Środowisko z nagłówkami HIP dla platformy NVIDIA, HIPCC i CUDA |
+| CPU | `py run.py build cpu` | A C++17 compiler such as MinGW-w64 GCC |
+| AMD | `py run.py build amd` | HIP SDK or ROCm with `hipcc` and a supported GPU |
+| NVIDIA | `py run.py build cuda` | CUDA Toolkit with `nvcc` and a host compiler it supports |
+| NVIDIA via HIP | `python3 run.py build nvidia` | An environment with HIP headers for the NVIDIA platform, HIPCC, and CUDA |
 
-Na Windows dla `nvcc` wybierz konsolę deweloperską z odpowiednim kompilatorem MSVC. Możesz wykonać polecenia budowania CPU i GPU w osobnych terminalach z różnym PATH. Każdy zapisuje osobny plik w `build/bin`. Podanie `--arch` jest opcjonalne, np. `--arch sm_86` dla pasującego modelu NVIDIA. Dla HIP AMD podaje się właściwy identyfikator `gfx...`. Po zmianie sterowników lub SDK ponownie zbuduj odpowiedni backend.
+On Windows, run `nvcc` from a developer command prompt configured for a compatible MSVC compiler. You can build the CPU and GPU backends in separate terminals with different PATH settings. Each build writes a separate file to `build/bin`. You can optionally specify `--arch`. For example, use `--arch sm_86` for a matching NVIDIA GPU. For HIP on AMD, use the appropriate `gfx...` identifier. Rebuild the relevant backend after changing drivers or SDKs.
 
 ```powershell
 py run.py doctor
@@ -96,36 +96,36 @@ py run.py calibrate configs/research/workstation.toml
 py run.py run configs/research/workstation.toml --strategy pilot --out results/mixed
 ```
 
-1. Sprawdź model, numer urządzenia i adres PCI. Każda platforma numeruje swoje urządzenia niezależnie. Jeżeli wybierzesz HIP dla NVIDIA, w swoim TOML zamień wszystkie wystąpienia `backend = "cuda"` na `backend = "nvidia"`.
-2. Najpierw uruchom `verify`. Dla CPU domyślny limit RMSE wynosi zero. Przy różnych architekturach możesz podać jawnie uzasadnioną wartość przez `--cpu-tolerance`. Pola `bitwise_match` i `sparse_bitwise_match` zawsze wskazują zgodność bajtów. Początkowa tolerancja GPU wynosi 0,001 RMSE i jest parametrem testu inżynierskiego. Własny próg podasz przez `--tolerance`. Wyjaśnij rozbieżności przed pomiarami.
-3. `calibrate` mierzy urządzenia osobno, wybiera najszybsze z podanych ustawień danego urządzenia i proponuje całkowite wagi proporcjonalne do odwrotności median czasu. Zapisz te wagi w nowym planie. Zachowaj też pomiary pojedynczych urządzeń i podział równy. Wagi z pliku są przykładami.
-4. Próba mieszana startuje wyłącznie wtedy, gdy wszystkie wskazane procesy są dostępne. Warianty jedno- i dwukartowe można badać, wybierając potrzebne sekcje `[[plans]]` oraz odpowiednio zmniejszając `keep`. CPU pozostaje potrzebny do referencji.
+1. Check the device model, index, and PCI address. Each platform numbers its devices independently. If you choose HIP for NVIDIA, replace every occurrence of `backend = "cuda"` with `backend = "nvidia"` in your TOML file.
+2. Run `verify` first. The default CPU root mean square error (RMSE) limit is zero. When comparing different architectures, you can specify a tolerance with `--cpu-tolerance` and justify your choice. The `bitwise_match` and `sparse_bitwise_match` fields always report whether the outputs match byte for byte. The default GPU tolerance of 0.001 RMSE is an engineering test parameter. Use `--tolerance` to set your own threshold. Investigate any discrepancies before taking measurements.
+3. `calibrate` benchmarks each device separately, selects the fastest of the supplied settings for each device, and suggests integer weights inversely proportional to median execution times. Save these weights in a new plan. Keep the individual device measurements and the equal workload split for comparison. The weights in the file are examples.
+4. A mixed run starts only when all specified processes are available. To test configurations with one or two GPUs, select the relevant `[[plans]]` sections and reduce `keep` accordingly. The CPU is still required to render reference images.
 
-[Dokumentacja HIP dotycząca osobnych platform](https://rocm.docs.amd.com/projects/HIP/en/docs-7.0.0/how-to/hip_porting_guide.html) i [zakres HIP SDK dla Windows](https://rocm.docs.amd.com/projects/install-on-windows/en/develop/conceptual/component-support.html) pomagają dobrać narzędzia. Projekt wywołuje HIPCC bezpośrednio.
+The [HIP documentation on platform differences](https://rocm.docs.amd.com/projects/HIP/en/docs-7.0.0/how-to/hip_porting_guide.html) and the [HIP SDK component support matrix for Windows](https://rocm.docs.amd.com/projects/install-on-windows/en/develop/conceptual/component-support.html) can help you choose the right tools. The project invokes HIPCC directly.
 
-## Konfiguracja i pomiary eksperymentów graficznych
+## Configuring and measuring graphics experiments
 
-* `[workload]` definiuje scenę, algorytm, rozmiar, próbki, odbicia i niezależną referencję. Pole `scene` przyjmuje nazwę wbudowaną albo ścieżkę do TOML względem pliku eksperymentu. Dla `ao` ustaw głębokość równą 1.
-* `[measurement]` definiuje rozgrzewkę przed każdą próbą, liczbę powtórzeń, rozmiar partii, źródła energii i opcjonalny zapis liniowego RGB. Pole `profile` to opis bieżących ustawień sprzętu wpisany przez badacza. Program nie steruje zegarami ani limitami mocy.
-* `[search]` ustala próg `max_rmse`, cele minimalizacji i koszt oceny wstępnej. Czas przy zadanej jakości badaj z `objectives = ["time_ms"]`. Dla kompromisu czas i energia ustaw `["time_ms", "energy_j"]`. Dodaj `"rmse"`, jeśli zależy Ci również na rozróżnianiu jakości poniżej progu.
-* Wartość `sources = []` wyłącza pomiar energii. Użycie celu `energy_j` bez liczników jest błędem. Szczegóły konfiguracji RAPL, NVML, AMD SMI, hwmon i miernika zewnętrznego zawiera [instrukcja pomiarów](docs/energia.md).
-* Każdy `[[plans]]` zawiera nazwę oraz listę urządzeń. `threads` oznacza liczbę wątków CPU, `block` liczbę wątków na blok GPU, a `weight` względną część wierszy przydzielonych urządzeniu.
+* `[workload]` defines the scene, algorithm, image dimensions, sample counts, bounce limits, and independent reference image. The `scene` field accepts a built-in scene name or a path to a TOML file relative to the experiment file. For `ao`, set the depth to 1.
+* `[measurement]` specifies the warm-up before each trial, the number of repetitions, the batch size, the energy sources, and whether to save linear RGB data. Use the `profile` field to describe the current hardware settings. The program does not adjust clock frequencies or power limits.
+* `[search]` sets the `max_rmse` threshold, the objectives to minimize, and the cost of the preliminary evaluation. To minimize execution time at a given quality level, use `objectives = ["time_ms"]`. To explore the trade-off between time and energy, use `["time_ms", "energy_j"]`. Add `"rmse"` to distinguish between image quality levels below the error threshold.
+* Setting `sources = []` disables energy measurement. Using `energy_j` as an objective without energy counters raises an error. The [energy measurement guide](docs/energia.md) covers configuration for RAPL, NVML, AMD SMI, hwmon, and an external meter.
+* Each `[[plans]]` entry contains a name and a list of devices. The `threads` field specifies the number of CPU threads, `block` sets the number of threads per GPU block, and `weight` determines the relative share of image rows assigned to the device.
 
-## Mapa kodu
+## Code overview
 
-| Plik | Odpowiedzialność |
+| File | Purpose |
 | --- | --- |
-| `tools/prepare.py`, `tools/blender_mesh.py` | Pobranie modelu, konwersja oraz kontrola powtarzalności |
-| `gfxhpc/scenes.py`, `gfxhpc/rendering.py` | Wczytywanie geometrii i renderowanie jednej klatki |
-| `native/render/` | [Algorytmy i sceny](native/render/README.md), generator próbek, testy matematyczne |
-| `native/cpu.cpp`, `native/gpu.cu` | Pula wątków i wspólne jądro GPU, synchronizacja, transfer wyników |
-| `gfxhpc/mpi.py`, `gfxhpc/cluster.py` | Wejście MPI, sterowanie eksperymentem przez rangę 0 i obsługa pozostałych rang |
-| `gfxhpc/rank.py`, `gfxhpc/layout.py` | Wykonanie na węźle, przydział wierszy, zebranie i odtworzenie obrazu |
-| `native/protocol.hpp`, `gfxhpc/workers.py` | Polecenia sterujące i podział wierszy |
-| `gfxhpc/config.py`, `gfxhpc/build.py` | Konfiguracja TOML i budowanie |
-| `gfxhpc/experiment.py`, `gfxhpc/records.py` | Pomiary oraz pełny zapis eksperymentu |
-| `gfxhpc/search.py`, `gfxhpc/compare.py`, `study.py` | Selekcja, ocena względem siatki, serie wielu ziaren |
-| `hiphpclib.energy`, `gfxhpc/calibrate.py`, `gfxhpc/verify.py` | Liczniki, kalibracja, kontrole zgodności |
-| `gfxhpc/images.py`, `gfxhpc/report.py`, `gfxhpc/report_template.html` | RMSE, podglądy sRGB i interaktywny raport |
+| `tools/prepare.py`, `tools/blender_mesh.py` | Model downloads, conversion, and reproducibility checks |
+| `gfxhpc/scenes.py`, `gfxhpc/rendering.py` | Geometry loading and single-frame rendering |
+| `native/render/` | [Algorithms and scenes](native/render/README.md), sample generation, and mathematical tests |
+| `native/cpu.cpp`, `native/gpu.cu` | CPU thread pool, shared GPU kernel, synchronization, and result transfers |
+| `gfxhpc/mpi.py`, `gfxhpc/cluster.py` | MPI entry point, experiment coordination by rank 0, and management of the other ranks |
+| `gfxhpc/rank.py`, `gfxhpc/layout.py` | Per-node execution, row assignment, result gathering, and image reconstruction |
+| `native/protocol.hpp`, `gfxhpc/workers.py` | Control commands and row partitioning |
+| `gfxhpc/config.py`, `gfxhpc/build.py` | TOML configuration and build process |
+| `gfxhpc/experiment.py`, `gfxhpc/records.py` | Measurements and complete experiment records |
+| `gfxhpc/search.py`, `gfxhpc/compare.py`, `study.py` | Configuration selection, evaluation against a grid search, and runs with multiple random seeds |
+| `hiphpclib.energy`, `gfxhpc/calibrate.py`, `gfxhpc/verify.py` | Energy counters, calibration, and consistency checks |
+| `gfxhpc/images.py`, `gfxhpc/report.py`, `gfxhpc/report_template.html` | RMSE, sRGB previews, and interactive reports |
 
-Przed użyciem wyników przeczytaj [definicje miar i ograniczenia](docs/metodyka.md). Porównanie z załączonymi repozytoriami i plan przeniesienia eksperymentu zawiera [opis CUDAMPILIB](docs/cudampilib.md). GFX Research HPC wykonuje obliczenia przez własny kod i wymaga MPI wyłącznie w trybie rozproszonym. Nie wymaga źródeł CUDAMPILIB.
+Before using the results, read the [metric definitions and limitations](docs/metodyka.md). The [CUDAMPILIB overview](docs/cudampilib.md) compares the supplied repositories and outlines a plan for porting the experiment. GFX Research HPC uses its own implementation and requires MPI only for distributed execution. It does not require the CUDAMPILIB source code.
