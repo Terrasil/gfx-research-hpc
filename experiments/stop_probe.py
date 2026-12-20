@@ -6,7 +6,7 @@ import hashlib
 import math
 import random
 from collections import defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from statistics import mean, median
 from time import perf_counter_ns
@@ -38,6 +38,18 @@ FACTOR = 0.7
 WARM = 753019
 
 
+@dataclass(frozen=True)
+class ProbeProfile:
+    """Camera positions, candidate methods and streams for a single experiment."""
+
+    views: dict[str, tuple[str, tuple[float, float, float]]]
+    methods: tuple[str, ...]
+    seeds: tuple[int, ...]
+    refs: tuple[int, int]
+    warm: int
+    order: int
+
+
 def moved(scene, delta):
     if not any(delta):
         return scene
@@ -65,13 +77,13 @@ def decide(method, draw):
     return execute(method, draw, 4, 32, LIMIT)
 
 
-def aggregate(rows, repeats):
+def aggregate(rows, repeats, *, methods=METHODS):
     blocks = defaultdict(list)
     for row in rows:
         blocks[row["view"], row["seed"], row["method"]].append(row)
     paired = []
     for view, seed in sorted({k[:2] for k in blocks}):
-        for method in METHODS:
+        for method in methods:
             block = blocks[view, seed, method]
             if len(block) != repeats or {r["repeat"] for r in block} != set(range(1, repeats+1)):
                 raise ValueError("Incomplete block")
@@ -85,7 +97,7 @@ def aggregate(rows, repeats):
     return paired
 
 
-def summarize(paired):
+def summarize(paired, *, methods=METHODS):
     result = []
     names = sorted({r["view"] for r in paired})
     for subset in [*names, "moved", "all"]:
@@ -94,7 +106,7 @@ def summarize(paired):
         if not data:
             continue
         base = {(r["view"], r["seed"]): r for r in data if r["method"] == "fixed-16"}
-        for method in METHODS:
+        for method in methods:
             group = [r for r in data if r["method"] == method]
             pairs = [(r, base[r["view"], r["seed"]]) for r in group]
             cost = mean(r["ms"] for r in group)
@@ -114,14 +126,16 @@ def summarize(paired):
     return result
 
 
-def perform(args):
+def perform(args, *, profile: ProbeProfile | None = None):
+    if profile is None:
+        profile = ProbeProfile(VIEWS, METHODS, SEEDS, REFS, WARM, ORDER)
     out = args.out
     out.mkdir(exist_ok=False, parents=True)
     plan = uniform_plan(1, args.backend, threads=args.threads if args.backend == "cpu" else None)
     energy = EnergyWindow(None, {0: args.energy_source})
-    seeds = SEEDS[:args.seeds]
-    manifest = dict(status="incomplete", methods=METHODS, seeds=seeds, refs=REFS, warm=WARM,
-                    limit=LIMIT, gate_factor=FACTOR, order_seed=ORDER, depth=3, ref_depth=6,
+    seeds = profile.seeds[:args.seeds]
+    manifest = dict(status="incomplete", methods=profile.methods, seeds=seeds, refs=profile.refs, warm=profile.warm,
+                    limit=LIMIT, gate_factor=FACTOR, order_seed=profile.order, depth=3, ref_depth=6,
                     ref_spp=args.ref_spp, width=args.width, height=args.height,
                     repeats=args.repeats, energy_sources=args.energy_source,
                     machine=machine(), code=source_hashes(), views={})
@@ -135,13 +149,13 @@ def perform(args):
         manifest["device"] = str(plan)
         write_json(out/"manifest.json", manifest)
         for label in args.views:
-            name, delta = VIEWS[label]
+            name, delta = profile.views[label]
             scene = moved(load_view(name), delta)
             frame = Frame("path", scene, args.width, args.height)
             renderer = Renderer(pool, frame, plan, list(range(args.height)))
             print(f"{label} | wczytuję geometrię i liczę dwa obrazy odniesienia. Ten etap może potrwać kilka minut.", flush=True)
-            renderer.render(WARM, 0, 2, 3)
-            refs = [renderer.render(seed, 0, args.ref_spp, 6) for seed in REFS]
+            renderer.render(profile.warm, 0, 2, 3)
+            refs = [renderer.render(seed, 0, args.ref_spp, 6) for seed in profile.refs]
             reference = merge(*refs, 1, 1)
             noise = rmse(*refs) / 2
             meta = dict(family=BY_NAME[name].family, source=name, shift=delta, scene=scene.sha256,
@@ -152,15 +166,15 @@ def perform(args):
             if args.save_linear:
                 folder = out/"linear"/label
                 folder.mkdir(parents=True)
-                for s, img in zip(REFS, refs):
+                for s, img in zip(profile.refs, refs):
                     (folder/f"ref-{s}.rgb32f").write_bytes(img)
             for seed in seeds:
                 def draw(offset, count):
                     return renderer.render(seed, offset, count, 3)
 
                 for rep in range(1, args.repeats+1):
-                    methods = list(METHODS)
-                    random.Random(f"{ORDER}/{label}/{seed}/{rep}").shuffle(methods)
+                    methods = list(profile.methods)
+                    random.Random(f"{profile.order}/{label}/{seed}/{rep}").shuffle(methods)
                     for position, method in enumerate(methods, 1):
                         energy.begin()
                         try:
@@ -181,10 +195,10 @@ def perform(args):
                                            rmse=error, passed=error <= LIMIT, reference_noise=noise,
                                            sha256=hashlib.sha256(decision.image).hexdigest()))
                 write_csv(out/"raw.csv", trials)
-                print(f"{label} | ziarno {seed} | pomiar {len(trials)} z {len(args.views)*len(seeds)*len(METHODS)*args.repeats}", flush=True)
-            cases = aggregate(trials, args.repeats)
+                print(f"{label} | ziarno {seed} | pomiar {len(trials)} z {len(args.views)*len(seeds)*len(profile.methods)*args.repeats}", flush=True)
+            cases = aggregate(trials, args.repeats, methods=profile.methods)
             write_csv(out/"paired.csv", cases)
-            write_csv(out/"summary.csv", summarize(cases))
+            write_csv(out/"summary.csv", summarize(cases, methods=profile.methods))
     manifest["status"] = "complete"
     write_json(out/"manifest.json", manifest)
 

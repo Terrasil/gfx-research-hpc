@@ -1,0 +1,16 @@
+FREE // Subway Station & R46 Subway
+Alex Murias (Xlay3D)
+https://sketchfab.com/3d-models/free-subway-station-r46-subway-ae5aadde1c6f48a19b32b309417a669b
+https://sketchfab.com/Xlay3D
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Changes for GFX Research HPC, including both PNG previews:
+Imported the static FBX, applied instancing and axis conversion, triangulated
+the meshes, omitted two degenerate triangles, reordered the records and
+replaced textured materials with a single neutral diffuse material.
+Added two research cameras, a shared environment and eight point lights.
+These are independent research settings. No endorsement is implied.
+
+Source file: source/Metro.fbx
+SHA-256: 228a7dc533bd1ba0037f6d3a6c38a8346018b0ae7e1972d08b745f1f1837e100

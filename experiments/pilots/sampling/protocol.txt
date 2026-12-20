@@ -1,0 +1,53 @@
+Test przesiewowy CPU, etap po odczytaniu serii historycznej 514,515,516.
+Nowe ziarna, te same kamery. Główna granica RMSE 0,14 RGB liniowe względem średniej
+2 x 128 spp przy głębokości 6. Kontrole 0,112 i 0,168. 4,8,16,32 spp. Sześć nowych ziaren.
+1. Czy wspólny dobór głębokości 2/3/6 i spp daje w ogóle przewagę nad samym spp?
+   Dolne granice czasu z siatki po audycie. Obok tego CPU 4/8 wątków dla 8 spp D3.
+2. Krótka próba vs stałe 4,8,16,32 przy D3. 4 spp na 12 warstwowo losowanych
+   wierszach, niezależne od finału. Prognoza MSE = MSE(A,B)/N, A i B po 2 spp.
+   Wspólny dobór dodaje średnią iloczynu różnic względem D6 z obu połówek,
+   ograniczoną od dołu przez 0. Koszt proporcjonalny do czasu próby i N.
+   Drugi wariant stosuje wszystkie piksele i zachowuje pracę przy D3.
+3. Transfer. Na starych wynikach, wyłącz całą rodzinę celu. Współczynnik
+   korekty to kwantyl 90% z ilorazu błędu rzeczywistego i prognozy dla starego
+   reuse. Porównaj z brakiem korekty i bezwarunkowym marginesem 20%.
+   Osobna kontrola zapamiętuje najmniejsze N zaliczone 3/3 przez ten sam kadr.
+4. Najmniejszy przewidywany czas wśród spełniających próg lub minimum błędu
+   gdy brak rozwiązania. Wszystkie próby w średniej, także niepowodzenia.
+   Ocena po odtworzeniu decyzji z zapisanych pomiarów, brak licznika energii.
+   Wynik przesiewowy, bez wnioskowania populacyjnego lub testów istotności.
+
+Uzupełnienie eksploracyjne, przed wykonaniem obrotu kamery. Oglądano cząstkowe
+wyniki stałych kadrów Sponzy i Bistro Interior. Pytanie, czy warto przenosić
+mapę miejsc wymagających większej liczby próbek po zmianie kamery.
+Wszystkie sześć ujęć, obrót 8 stopni w prawo w lokalnym układzie kamery, bez
+translacji, cztery nowe ziarna, 2 × 64 spp kontrolne D6. Próg 0,14 i ciągły
+RMSE. D3, 18 432 ścieżki na obraz, jednakowy koszt w liczbie ścieżek, czas
+rzeczywisty może się różnić. Metody równomierna, stara mapa, mapa po rzutowaniu,
+ocena w locie z pierwszych 4 spp. Dla każdej mapy adaptacyjnej podział pół
+obrazu 4 spp, ćwierć 8 spp, ćwierć 16 spp po sortowaniu wariancji. Dla rzutowania
+ocenę pikseli zaokrąglono wcześniej do kategorii 4,8,16, brakujące dostają ocenę
+8 przed ponownym uszeregowaniem. Trzy harmonogramy dla mapy rzutowanej, dwa dla
+stałej. Porównanie cykliczne statyczne, statyczne według liczby ścieżek (LPT
+tylko dla mapy rzutowanej), dynamiczne. Kafelek 16 kolejnych pikseli.
+
+Dodatkowe analizy po obejrzeniu wyników cząstkowych. Porównanie z wcześniejszą
+regułą podwajania (adaptive) i analiza odrzucania całego przypadku, jeżeli
+pierwsze 4 spp D3 sugerują, że nawet 32 spp D3 nie wystarczą. Odrzucenie jest
+błędne, jeśli jakikolwiek punkt zmierzonej siatki spełnia próg. W analizie
+drugiej serii dodatkowo sprawdzono zmianę błędu po transformacji log1p oraz
+udział najsilniejszych błędów w sumie kwadratów odchyleń.
+
+Po pierwszej serii, przed testem metod na zmienionych kadrach, dodano wariant
+selective. Gdy 24 piksele o największej różnicy (zaokrąglenie 1% w górę) są
+odpowiedzialne za co najmniej 80% sumy kwadratów różnic A-B, stosujemy podział
+online. W przeciwnym razie obliczamy 8 spp równomiernie. Próg 80% dobrano
+eksploracyjnie na podstawie pierwotnych widoków, na których Sponza i peron
+przekraczały 85%, a pozostałe nie osiągały 75%. Obrót to test powiązanych
+kadrów, bez niezależnej rodziny testowej. Wyniki obrotu nie służą do strojenia.
+
+Kontrola po pomiarach. Sponza ma szum obróconego wzorca powyżej progu, a peron
+odpowiada za dodatkowe zaliczenia. Sprawdzenie z 2 × 256 spp D6, bez zmiany
+pierwotnej oceny. Na peronie 12 nowych ziaren i pełne czasy na żywo dla 8 spp,
+16 spp, dobór po 4 spp, margines 20%, korekta historyczna. Próg 0,14. To
+celowana kontrola na tych samych kadrach. Nie łączyć jej z serią podstawową.

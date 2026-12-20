@@ -1,0 +1,8 @@
+## Źródła, autorzy i warunki
+
+* [Intel Sample Library, Sponza Base Scene](https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html), Frank Meinl i Anton Kaplanyan, 2022. Zastosowano scenę bazową bez dodatków. Zachowaj `credits_license.txt`, w tym informację o zastosowaniu edukacyjnym, wskazanie cytowania i [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+* [ORCA Amazon Lumberyard Bistro](https://developer.nvidia.com/orca/amazon-lumberyard-bistro), Amazon Lumberyard, 2017, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wykorzystano FBX wnętrza i zewnętrza bez wariantu Wine.
+* [ORCA NVIDIA Emerald Square](https://developer.nvidia.com/orca/nvidia-emerald-square), © NVIDIA Corporation, Nicholas Hull, Kate Anderson i Nir Benty, 2017. Wariant Day, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Bufor po adaptacji i jego podgląd pozostają na tej licencji. Nie włączaj ich do zastosowań komercyjnych.
+* [FREE // Subway Station & R46 Subway](https://sketchfab.com/3d-models/free-subway-station-r46-subway-ae5aadde1c6f48a19b32b309417a669b), [Alex Murias (Xlay3D)](https://sketchfab.com/Xlay3D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wspólny bufor obu ujęć. Dodano dwie kamery, osiem świateł punktowych i tło.
+
+Przekształcenia modeli użytych w badaniach obejmują eksport siatek statycznych, rozwinięcie instancji, przeliczenie współrzędnych, triangulację, uproszczenie materiałów i zmianę oświetlenia. Bank map próbkowania dotyczy sześciu powyższych ujęć. Adaptacje sceny Emerald Square pozostają na licencji CC BY-NC-SA 3.0.

@@ -1,0 +1,674 @@
+{
+  "sponza-intel": {
+    "family": "sponza",
+    "scene": "5900bbf30e156b019b200c3fa11fa733fb35b78aac77435a022b8f8017920e3e",
+    "records": [
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.6643581070834312,
+        "ms": 221.999007,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.1950004670929105,
+        "ms": 892.75575,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.29689811015997436,
+        "ms": 500.482576,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.1950004567733654,
+        "ms": 904.307465,
+        "forecast": 0.23319954990830177
+      },
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 1.0681657145615788,
+        "ms": 117.486919,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.40416885392639085,
+        "ms": 220.72524,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.563448635774886,
+        "ms": 111.330142,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.1704393072341663,
+        "ms": 920.637757,
+        "forecast": 0.4364123150957557
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.1804551223508787,
+        "ms": 448.131466,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.17043937589873923,
+        "ms": 901.276381,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.21846127952563507,
+        "ms": 1001.496559,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.6963530140474744,
+        "ms": 116.944956,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.39635144278027373,
+        "ms": 469.72088,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.2184612833215682,
+        "ms": 929.549643,
+        "forecast": 0.32679396549570056
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.5988163286035378,
+        "ms": 258.195308,
+        "forecast": 0.0
+      }
+    ],
+    "ref_ms": 6645.917819
+  },
+  "bistro-interior": {
+    "family": "bistro",
+    "scene": "1593f479196c13dba65a7bb6da414d1b29725cced16faf0afe9299fc97a51b64",
+    "records": [
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 0.12664406349312654,
+        "ms": 103.747336,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.12664406347292495,
+        "ms": 107.672802,
+        "forecast": 0.09372123927098788
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.06763388124920486,
+        "ms": 823.406735,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.09318628770032025,
+        "ms": 205.799289,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.07565484062598644,
+        "ms": 422.440009,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.06801309330104126,
+        "ms": 837.422191,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.080428391869486,
+        "ms": 410.379618,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.12045811266496216,
+        "ms": 112.516305,
+        "forecast": 0.10502720958717938
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.12045811219173358,
+        "ms": 102.99967,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.09961325216121128,
+        "ms": 207.442861,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.07493649269228884,
+        "ms": 423.516974,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.15683833138647127,
+        "ms": 103.464187,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.10819240237878637,
+        "ms": 208.079806,
+        "forecast": 0.13343528549111522
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.10819240301973435,
+        "ms": 205.32459,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.07216359158236131,
+        "ms": 828.994882,
+        "forecast": 0.0
+      }
+    ],
+    "ref_ms": 6159.763034
+  },
+  "emerald-square": {
+    "family": "emerald",
+    "scene": "93f3cbd41bc260856001c590387a65a9e20bd519b2e0867aa999a745ed4dc5b9",
+    "records": [
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 0.12200932827846954,
+        "ms": 342.141555,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.050176828351878075,
+        "ms": 2933.37478,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.08890161947879499,
+        "ms": 681.834662,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.06646834997016123,
+        "ms": 1434.945164,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.12200932855479911,
+        "ms": 348.109743,
+        "forecast": 0.11710023559416266
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.11931963870826938,
+        "ms": 364.443236,
+        "forecast": 0.11820431758249296
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.11931963855666047,
+        "ms": 342.358648,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.05013672956992014,
+        "ms": 2814.655902,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.06319148679359554,
+        "ms": 1384.672203,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.08748398481342191,
+        "ms": 724.79864,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.06281332218232019,
+        "ms": 1319.397153,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.1203321238828192,
+        "ms": 331.345569,
+        "forecast": 0.11855802291722428
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.0838970340655693,
+        "ms": 644.446128,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.04850828291857937,
+        "ms": 2697.962748,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.12033212356699935,
+        "ms": 324.989488,
+        "forecast": 0.0
+      }
+    ],
+    "ref_ms": 15050.275995
+  },
+  "bistro-exterior": {
+    "family": "bistro",
+    "scene": "1930ff0941fe0557ecdd8f4ce2324c5078ac7ed168dc0a81b6df6c25a09325f0",
+    "records": [
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.1061429772061559,
+        "ms": 76.065777,
+        "forecast": 0.10059652178997851
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.04776484615382419,
+        "ms": 557.893755,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 0.10614297722283376,
+        "ms": 73.450929,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.06005413743525487,
+        "ms": 261.009086,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.07912441867940523,
+        "ms": 141.938987,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.1052855092514484,
+        "ms": 66.808616,
+        "forecast": 0.10176175319970868
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.049214769595598326,
+        "ms": 491.622902,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.0607145143768497,
+        "ms": 247.669752,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.10528550933857349,
+        "ms": 63.139356,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.07817778114322355,
+        "ms": 125.031336,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.10621115512284582,
+        "ms": 95.721176,
+        "forecast": 0.10075954227955562
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.04835354038768644,
+        "ms": 528.997307,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.10621115511209066,
+        "ms": 66.859849,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.06015214570931551,
+        "ms": 277.898738,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.07957402031579469,
+        "ms": 153.131845,
+        "forecast": 0.0
+      }
+    ],
+    "ref_ms": 4076.3052439999997
+  },
+  "subway-platform": {
+    "family": "subway",
+    "scene": "c59826ce74b59452e0c51da854e15a4be49c4b386bb7c3e11c5264690985a7cc",
+    "records": [
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 0.18594491158324708,
+        "ms": 220.08491,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.14676674386221775,
+        "ms": 316.741862,
+        "forecast": 0.13570122664047907
+      },
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.14676674078392624,
+        "ms": 249.128808,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.08707363932548207,
+        "ms": 830.685756,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.12064421605458435,
+        "ms": 405.981621,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.11491470703750394,
+        "ms": 408.00109,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.1648207723077528,
+        "ms": 210.764432,
+        "forecast": 0.09985043348648374
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.1648207697225638,
+        "ms": 201.242789,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.2070964067888,
+        "ms": 99.060837,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.08973579195614073,
+        "ms": 813.456915,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.10707413820614169,
+        "ms": 810.185479,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.16366237700292416,
+        "ms": 412.633736,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.1607448936006761,
+        "ms": 209.696747,
+        "forecast": 0.13615434138814214
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.20295987343107366,
+        "ms": 108.794786,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.16074488657191077,
+        "ms": 203.641843,
+        "forecast": 0.0
+      }
+    ],
+    "ref_ms": 6762.4907459999995
+  },
+  "subway-train": {
+    "family": "subway",
+    "scene": "89713b2c9ec2a3312790ff8bd8fd6296be0a833c0a87814a6f1a73d24d1a6ac2",
+    "records": [
+      {
+        "seed": 514,
+        "method": "fixed-16",
+        "rmse": 0.0753770320245172,
+        "ms": 414.802497,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-4",
+        "rmse": 0.09942476699152537,
+        "ms": 104.145395,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-32",
+        "rmse": 0.06987885580585797,
+        "ms": 845.345114,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "fixed-8",
+        "rmse": 0.08414361806113747,
+        "ms": 215.606945,
+        "forecast": 0.0
+      },
+      {
+        "seed": 514,
+        "method": "reuse",
+        "rmse": 0.09942476703220421,
+        "ms": 107.066694,
+        "forecast": 0.07218258851926851
+      },
+      {
+        "seed": 515,
+        "method": "fixed-16",
+        "rmse": 0.07386510108399144,
+        "ms": 408.57284,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-8",
+        "rmse": 0.08184657477026755,
+        "ms": 207.510435,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-4",
+        "rmse": 0.09889065798883716,
+        "ms": 107.148888,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "fixed-32",
+        "rmse": 0.06958466437007864,
+        "ms": 895.105496,
+        "forecast": 0.0
+      },
+      {
+        "seed": 515,
+        "method": "reuse",
+        "rmse": 0.09889065761713556,
+        "ms": 108.995415,
+        "forecast": 0.07869250306978616
+      },
+      {
+        "seed": 516,
+        "method": "fixed-4",
+        "rmse": 0.10425595493846121,
+        "ms": 105.058276,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-32",
+        "rmse": 0.06954022718953634,
+        "ms": 834.301362,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-16",
+        "rmse": 0.0738106591822592,
+        "ms": 423.875435,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "fixed-8",
+        "rmse": 0.08245762144402202,
+        "ms": 208.560642,
+        "forecast": 0.0
+      },
+      {
+        "seed": 516,
+        "method": "reuse",
+        "rmse": 0.10425595500034329,
+        "ms": 106.360186,
+        "forecast": 0.08258612814866705
+      }
+    ],
+    "ref_ms": 6888.334812
+  }
+}
