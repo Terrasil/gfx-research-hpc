@@ -13,7 +13,7 @@ Use Python 3.11+, NumPy, Shapely 2.x, a C++20 compiler and MPI with development
 headers and `mpiexec`. CMake 3.20+ selects C++26 when supported. If CMake is
 absent the driver invokes a GCC-compatible `mpicxx` with C++20. Optional
 `MPICXX`, `MPIEXEC` and `MPIEXEC_FLAGS` select the compiler, launcher and extra
-launcher arguments. The driver supplies the two ranks. No scene files or
+launcher arguments. The driver supplies the two ranks. On Windows the central driver also supports MSVC x64 with the MS-MPI SDK after a successful compile and link check. No scene files or
 `mpi4py` installation are needed.
 
 Run from the root of `gfx-research-hpc`. Choose a new output directory outside

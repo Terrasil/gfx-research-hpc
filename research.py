@@ -24,8 +24,8 @@ PY = [sys.executable, "-B", "-u"]
 COMMANDS = {
     "list": "Lista badań i testów",
     "check": "Sprawdzenie bibliotek, modeli i sum SHA-256",
-    "check-all": "Weryfikacja kompletu sześciu ujęć",
-    "all": "Wszystkie grupy badań, wymaga pełnych danych i zależności MPI",
+    "check-all": "Kontrola sześciu ujęć oraz gotowości do testów MPI",
+    "all": "Zbiorcza sesja badań z podsumowaniem. Brak MPI nie blokuje CPU.",
     "tests": "Testy lokalne GFX, HIPHPCLib i natywnego renderera C++",
     "mpi": "Testy integracyjne MPI, wymagają mpi4py i NumPy",
     "hpc01": "HPC-01, pomiary CPU i kontrola obrazów",
@@ -43,8 +43,8 @@ COMMANDS = {
     "local": "Testy, HPC-02, HPC-01, transfer i widoczność bez MPI",
 }
 GROUPS = {
-    "all": ("tests", "mpi", "hpc02", "hpc01", "transfer", "visibility", "visibility-mpi",
-            "historical", "shadows", "sampling"),
+    "all": ("tests", "hpc02", "hpc01", "transfer", "visibility", "historical", "sampling",
+            "mpi", "visibility-mpi", "shadows"),
     "start": ("tests", "hpc01"),
     "local": ("tests", "hpc02", "hpc01", "transfer", "visibility"),
 }
@@ -136,9 +136,9 @@ def build(env, log, *, tests):
     raise RuntimeError("Żaden dostępny kompilator nie zbudował programu CPU.")
 
 
-def run_cpu(env, log, stamp):
+def run_cpu(env, log, stamp, destination):
     from experiments import cpu_pilot
-    folder = RESULTS / ("CPU-" + stamp)
+    folder = destination / ("CPU-" + stamp)
     threads = cpu_pilot.thread_count(os.cpu_count())
     call([*PY, "-m", *cpu_pilot.probe_arguments(folder, threads)], env, log)
     report = cpu_pilot.verify(
@@ -148,7 +148,7 @@ def run_cpu(env, log, stamp):
     )
     print(report, flush=True)
     print(report, file=log, flush=True)
-    archive = RESULTS / f"WYNIK-CPU-{stamp}.zip"
+    archive = destination / f"WYNIK-CPU-{stamp}.zip"
     files = cpu_pilot.RESULT_FILES
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
         for name in files:
@@ -159,7 +159,10 @@ def run_cpu(env, log, stamp):
     return archive
 
 
-def execute(task, env, log, stamp, source):
+def execute(task, env, log, stamp, source, destination=None):
+    if destination is None:
+        destination = RESULTS
+
     def module(name, *args):
         call([*PY, "-m", "experiments." + name, *map(str, args)], env, log)
 
@@ -169,33 +172,38 @@ def execute(task, env, log, stamp, source):
         for script in ("mpi_tasks", "mpi_smoke", "mpi_terrain"):
             call([*PY, str(PROJECT / "tests" / (script + ".py"))], env, log)
     elif task == "hpc01":
-        return run_cpu(env, log, stamp)
+        return run_cpu(env, log, stamp, destination)
     elif task == "hpc02":
-        report = RESULTS / f"URZADZENIA-{stamp}.txt"
+        report = destination / f"URZADZENIA-{stamp}.txt"
         module("devices", "--out", report)
         return report
     elif task in {"recount", "audit"}:
         module("recount" if task == "recount" else "historical_audit", source)
     else:
-        folder = RESULTS / (task + "-" + stamp)
+        name = "historical" if task.startswith("historical-") else task
+        folder = destination / (name + "-" + stamp)
         if task in {"sampling", "shadows"}:
             module(f"pilots.{task}.launch", "--out", folder)
         elif task in {"transfer", "series-a"}:
             module(task.replace("-", "_"), "--out", folder)
-        elif task in {"visibility", "visibility-mpi", "historical"}:
-            folder.mkdir()
+        elif name in {"visibility", "visibility-mpi", "historical"}:
+            if task != "historical-mpi":
+                folder.mkdir()
             views = []
-            if task == "historical":
+            if name == "historical":
                 from experiments.catalog import NAMES
                 views = ["--views", *NAMES]
-                module("series_a", "--out", folder / "stop")
-            if task != "visibility-mpi":
+                if task != "historical-mpi":
+                    module("series_a", "--out", folder / "stop")
+            if task not in {"visibility-mpi", "historical-mpi"}:
                 for filename, seed in (("visibility", 8293), ("visibility-check", 12973)):
                     module("visibility_probe.local", "--seed", seed,
                            "--out", folder / (filename + ".csv"), *views)
-            if task != "visibility":
+            if task == "historical-local":
+                module("historical_audit", folder, "--local-only")
+            if task not in {"visibility", "historical-local"}:
                 module("visibility_probe.distributed", "--out", folder / "mpi.csv", *views)
-            if task == "historical":
+            if task in {"historical", "historical-mpi"}:
                 module("historical_audit", folder, "--create-summary")
                 module("historical_audit", folder)
         else:
@@ -224,7 +232,16 @@ def main():
             parser.error(f"Wybierz katalog roboczy poza repozytoriami i danymi. Podano {output}")
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     RESULTS.mkdir(exist_ok=True, parents=True)
-    logpath = RESULTS / f"LOG-{task}-{stamp}.txt"
+    from tools.batch import Batch, requirements, run_batch
+    from tools.mpi_support import probe
+    steps = GROUPS.get(task, (task,))
+    batch = None
+    if task == "all":
+        steps = tuple("historical-local" if step == "historical" else step for step in steps)
+        steps = (*steps, "historical-mpi")
+        batch = Batch(RESULTS, stamp, steps)
+    destination = batch.root if batch else RESULTS
+    logpath = destination / f"LOG-{task}-{stamp}.txt"
     with logpath.open("x", encoding="utf-8") as log:
         def note(text):
             print(text, flush=True)
@@ -234,11 +251,26 @@ def main():
         try:
             env = configure()
             source = args.source.resolve() if args.source else None
-            steps = GROUPS.get(task, (task,))
             for label, path in (("Python", sys.executable), ("GFX", PROJECT), ("HIPHPCLib", RUNTIME),
-                                ("Modele", ASSETS), ("Kompilacja", BUILD), ("Wyniki", RESULTS)):
+                                ("Modele", ASSETS), ("Kompilacja", BUILD), ("Wyniki", destination)):
                 note(f"{label:<12} {path}")
-            full = bool(set(steps) & {"check-all", "historical", "sampling"})
+            missing = {}
+            if task in {"check-all", "all", "mpi", "visibility-mpi", "shadows", "historical", "sampling"}:
+                missing = probe(env)
+                if batch or task == "check-all":
+                    stages = steps if batch else ("mpi", "visibility-mpi", "shadows", "sampling")
+                    for stage in stages:
+                        reason = requirements(stage, missing, env)
+                        if reason:
+                            note(f"[{stage}] Niedostępne. {reason}")
+                        elif task == "check-all":
+                            note(f"[{stage}] Znaleziono wymagane narzędzia.")
+                else:
+                    reason = requirements(task, missing, env)
+                    if reason:
+                        note(reason)
+                        raise RuntimeError(f"{task} | {reason}")
+            full = task in {"all", "check-all", "historical", "sampling"}
             if full or set(steps) & {"check", "transfer", "hpc01", "visibility", "visibility-mpi"}:
                 check_models(full=full)
                 note("Modele i skróty SHA-256 zgodne z protokołem.")
@@ -249,11 +281,18 @@ def main():
                 select(("subway-platform", "bistro-interior", "emerald-square"))
             if NEED_WORKER.intersection(steps):
                 env = build(env, log, tests="tests" in steps)
-            for step in steps:
-                note(f"[{step}] {COMMANDS[step]}")
-                output = execute(step, env, log, stamp, source)
+
+            def run(step):
+                label = {"historical-local": "Seria A i lokalna widoczność na sześciu ujęciach",
+                         "historical-mpi": "Widoczność MPI na sześciu ujęciach i audyt porównawczy"}
+                note(f"[{step}] {label.get(step) or COMMANDS[step]}")
+                output = execute(step, env, log, stamp, source, destination)
                 if output:
                     note(f"Zapisano    {output}")
+            if batch:
+                return run_batch(batch, missing, env, run, note, log)
+            for step in steps:
+                run(step)
             note("Zakończono. Szczegóły w pliku " + str(logpath))
         except Exception:
             traceback.print_exc(file=log)
@@ -262,7 +301,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except Exception as error:
         print(f"Błąd wykonania. {error}", file=sys.stderr)
         sys.exit(1)

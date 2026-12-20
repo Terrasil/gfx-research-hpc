@@ -2,6 +2,7 @@
 
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import unittest
@@ -109,6 +110,8 @@ def main():
         return launch(run_tests, session_type=TestSession)
 
     launcher = os.environ.get("MPIEXEC", "mpiexec")
+    if not shutil.which(launcher):
+        sys.exit(f"Cannot find {launcher}. Add mpiexec to PATH or set MPIEXEC to its absolute path.")
     flags = shlex.split(os.environ.get("MPIEXEC_FLAGS", ""))
     command = [launcher, *flags, "-n", "3", sys.executable, __file__, "--rank"]
     return subprocess.run(command, cwd=ROOT, timeout=60, check=False).returncode

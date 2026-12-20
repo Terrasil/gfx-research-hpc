@@ -156,8 +156,11 @@ def frame_budget():
     spp = sorted({n for v,n in table})
     seeds = sorted({s for row in table.values() for s in row})
     def choose(views, training):
-        return min(n for n in spp if all(table[v,n][s][1] for v in views for s in training))
+        return min((n for n in spp if all(table[v,n][s][1] for v in views for s in training)), default=None)
     global_n = choose(names,seeds)
+    if global_n is None:
+        print("No shared fixed sample count met the quality limit. Savings are undefined.")
+        return
     baseline = mean(table[v,global_n][s][0] for v in names for s in seeds)
     for label in ("same seeds", "leave one seed out"):
         trials = []
@@ -202,10 +205,16 @@ def communication():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
-    parser.add_argument("--create-summary", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--create-summary", action="store_true")
+    mode.add_argument("--local-only", action="store_true")
     args = parser.parse_args()
     HERE = args.results.resolve()
-    if args.create_summary:
+    if args.local_only:
+        verify_stop()
+        visibility()
+        frame_budget()
+    elif args.create_summary:
         path = HERE/"mpi-summary.csv"
         if path.exists():
             raise SystemExit("Summary already exists")

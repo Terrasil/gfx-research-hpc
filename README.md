@@ -25,7 +25,7 @@ Each command below follows `python -B research.py`. The last column lists option
 | --- | --- | --- |
 | `list` | Print commands | `GFX.cmd` |
 | `check` | Validate the two meshes, camera files and metadata used for local runs | `SPRAWDZ.cmd` |
-| `check-all` | Validate the five meshes and six named views against the frozen input manifest | `KOMPLET.cmd` |
+| `check-all` | Validate five meshes and six named views, then report dependency availability | `KOMPLET.cmd` |
 | `tests` | Compile and test the C++ renderer, then discover local Python tests | `TESTY.cmd` |
 | `mpi` | MPI tasks, renderer communication and terrain integration | `MPI.cmd` |
 | `hpc01` | CPU path tracing, image audit and compact result archive | `START.cmd` |
@@ -44,7 +44,19 @@ Each command below follows `python -B research.py`. The last column lists option
 
 * `start` runs the local test suite followed by HPC-01. Use `URUCHOM.cmd` on Windows.
 * `local` runs tests, device diagnostics, HPC-01, transfer and both local visibility seeds. Use `LOKALNE.cmd`.
-* `all` runs the local and MPI tests, device diagnostics, both path-tracing series, transfer, visibility on three and six views, and both original pilots. Use `WSZYSTKIE.cmd`. This is a long run. It requires the complete dataset and the optional dependencies below. It stops on the first failed command. Archive reanalysis with `recount` and `audit` is also available separately.
+* `all` runs the local and MPI tests, device diagnostics, both path-tracing series, transfer, visibility on three and six views, and both original pilots. Use `WSZYSTKIE.cmd`. It requires the full dataset. Each run starts in a new `../WYNIKI/ALL-<timestamp>` directory. No previous results are read. The sampling study still uses its fixed calibration inputs from the repository. The historical CPU study and its image audit run even when MPI is unavailable.
+
+The driver checks optional dependencies before starting. Missing launchers, compiler support or Python packages produce a `SKIPPED` entry for the affected stages. An error in a stage is recorded as `FAILED`. The driver continues independent work unless the local validation suite fails. Compilation errors or a failed dataset check stop the experiment before measurements begin.
+
+A running session updates `status.json` between stages. The final `PODSUMOWANIE.txt` lists each stage, its status and any reason for omission. The portable `../WYNIKI/ZBIORCZE-<status>-<timestamp>.zip` includes the current session's CSV, JSON and text reports. Logs, images, NumPy arrays and the individual CPU ZIP remain in the session directory. Keep that directory for an independent image audit. The compact ZIP is suitable for analysis of the reported measurements.
+
+| Archive status | Exit code | Meaning |
+| --- | --- | --- |
+| `KOMPLETNY` | 0 | All requested stages finished |
+| `CZESCIOWY` | 3 | One or more stages were unavailable and none failed |
+| `BLAD` | 1 | At least one stage failed. Read the log before using results |
+
+Use `MPI.cmd` to test MPI independently. Its explicit request for MPI requires a working launcher and Python bindings. The Python and C++ MPI stages have independent dependency checks. Single-study commands keep their original result paths.
 
 Run one measurement sequence at a time on an idle machine. Avoid sharing the build directory between simultaneous launches. A completed device inventory can still report unavailable GPU tests. Inspect the result text before classifying a device as available for computation.
 
@@ -58,7 +70,23 @@ Run one measurement sequence at a time on an idle machine. Avoid sharing the bui
 
 ## Additional dependencies and source layout
 
-The MPI test suite needs `mpiexec`, a matching `mpi4py` installation and NumPy. MPI visibility requires a GCC-compatible `mpicxx`. ShadowPilot additionally needs C++20 and Shapely 2.x. CMake 3.20+ is optional for ShadowPilot. The original sampling pilot requires NumPy. Use `CXX`, `MPICXX`, `MPIEXEC` and `MPIEXEC_FLAGS` for toolchain overrides. GPU device validation is conditional on the installed AMD HIP runtime, compiler and compatible hardware.
+The MPI test suite needs `mpiexec`, a matching `mpi4py` installation and NumPy. MPI visibility uses a GCC-compatible `mpicxx` or the Windows SDK option below. ShadowPilot additionally needs C++20 and Shapely 2.x. CMake 3.20+ is optional for ShadowPilot. The original sampling pilot requires NumPy. Use `CXX`, `MPICXX`, `MPIEXEC` and `MPIEXEC_FLAGS` for toolchain overrides. GPU device validation is conditional on the installed AMD HIP runtime, compiler and compatible hardware.
+
+### Windows MPI
+
+1. To enable the Windows MPI stages, install both the runtime and SDK from [Microsoft MPI](https://www.microsoft.com/en-us/download/details.aspx?id=105289). Install the MSVC x64 C++ tools for the native studies.
+2. Open a new console. Use the same 64-bit Python interpreter as the launcher. See [MPI for Python installation](https://mpi4py.readthedocs.io/en/stable/install.html) for the runtime choices.
+3. From the project directory, install the optional Python dependencies and check the environment before a long run.
+
+```powershell
+C:\Python313\python.exe -m pip install -r requirements-mpi.txt numpy "shapely>=2,<3"
+C:\Python313\python.exe -B research.py check-all
+C:\Python313\python.exe -B research.py mpi
+```
+
+With no explicit `MPIEXEC`, the driver checks PATH and the MS-MPI bin folder. With no `MPICXX` or `mpicxx`, it checks whether MSVC and the MS-MPI SDK can build and link a small C++ program. Use a configured x64 Native Tools prompt if automatic Visual Studio detection fails. CPU rendering can continue with GCC. The Windows shortcuts `KOMPLET.cmd` and `MPI.cmd` invoke the two checks above.
+
+### Repository
 
 | Directory | Contents |
 | --- | --- |

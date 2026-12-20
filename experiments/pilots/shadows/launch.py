@@ -19,7 +19,10 @@ def build(stage: Path) -> Path:
     suffix = ".exe" if os.name == "nt" else ""
     target = "shadow" + suffix
     wrapper = os.environ.get("MPICXX")
-    if shutil.which("cmake"):
+    if os.environ.get("GFXHPC_MSMPI_NATIVE") == "1":
+        from tools.msmpi import build as build_msmpi
+        build_msmpi(SOURCE / "main.cpp", stage / target, standard=20)
+    elif shutil.which("cmake"):
         config = ["cmake", "-S", str(SOURCE), "-B", str(stage), "-DCMAKE_BUILD_TYPE=Release"]
         if wrapper:
             config.append("-DCMAKE_CXX_COMPILER=" + (shutil.which(wrapper) or wrapper))
@@ -52,7 +55,8 @@ def main() -> None:
     flags = shlex.split(os.environ.get("MPIEXEC_FLAGS", ""))
     if not shutil.which(mpi):
         parser.error("Install MPI or set MPIEXEC to the MPI launcher.")
-    if not shutil.which("cmake") and not shutil.which(os.environ.get("MPICXX", "mpicxx")):
+    if (os.environ.get("GFXHPC_MSMPI_NATIVE") != "1" and not shutil.which("cmake")
+            and not shutil.which(os.environ.get("MPICXX", "mpicxx"))):
         parser.error("Install CMake or provide an MPI C++ compiler via MPICXX.")
     try:
         import numpy

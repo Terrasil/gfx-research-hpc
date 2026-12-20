@@ -25,10 +25,14 @@ def main():
     source = Path(__file__).resolve().parent
     scenes = select(args.views or DEFAULT_VIEWS)
     with tempfile.TemporaryDirectory() as work:
-        binary = Path(work)/"mpi_probe"
-        subprocess.run([os.environ.get("MPICXX","mpicxx"), "-O3", "-std=c++17",
-                        "-ffp-contract=off", "-I", str(PROJECT / "native"),
-                        str(source/"mpi.cpp"), "-o", str(binary)], check=True)
+        binary = Path(work) / ("mpi_probe.exe" if os.name == "nt" else "mpi_probe")
+        if os.environ.get("GFXHPC_MSMPI_NATIVE") == "1":
+            from tools.msmpi import build
+            build(source / "mpi.cpp", binary, include=PROJECT / "native")
+        else:
+            subprocess.run([os.environ.get("MPICXX", "mpicxx"), "-O3", "-std=c++17",
+                            "-ffp-contract=off", "-I", str(PROJECT / "native"),
+                            str(source / "mpi.cpp"), "-o", str(binary)], check=True)
         config = Path(work)/"scenes.txt"
         with config.open("w", encoding="utf-8") as f:
             for name, scene in scenes.items():
