@@ -6,7 +6,7 @@ import math
 import random
 from dataclasses import dataclass
 
-from hiphpclib.pareto import front
+from gfxhpc.pareto import front
 
 
 @dataclass(frozen=True)

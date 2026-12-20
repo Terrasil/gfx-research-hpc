@@ -19,7 +19,7 @@ if HAS_NUMPY:
 def launch(size, *args, success=True):
     launcher = os.environ.get("MPIEXEC", "mpiexec")
     flags = shlex.split(os.environ.get("MPIEXEC_FLAGS", ""))
-    command = [sys.executable, "-m", "examples.terrain", "--steps", "12", *args]
+    command = [sys.executable, "-m", "experiments.terrain", "--steps", "12", *args]
     if size:
         command = [launcher, *flags, "-n", str(size), *command, "--mpi"]
     result = subprocess.run(

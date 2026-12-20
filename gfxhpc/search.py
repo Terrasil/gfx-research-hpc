@@ -6,8 +6,8 @@ import math
 import random
 from statistics import median
 
-from hiphpclib.pareto import dominates as dominates
-from hiphpclib.pareto import front as front
+from .pareto import dominates as dominates
+from .pareto import front as front
 
 from .config import Candidate, Search
 

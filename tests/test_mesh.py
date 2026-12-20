@@ -35,6 +35,15 @@ class MeshTests(unittest.TestCase):
         self.mesh.write_bytes(PANEL)
         self.view.write_text(VIEW + LIGHT, encoding="utf-8")
 
+    def test_relocated_scene_and_cache(self):
+        from gfxhpc.scenes import ROOT
+
+        with patch("gfxhpc.scenes.ASSETS", self.view.parent):
+            scene = load_scene(ROOT / "assets" / self.view.name)
+            self.assertEqual(scene.mesh.local_path(), self.mesh.resolve())
+            self.view.write_text(VIEW.replace("panel.bin", (ROOT / "assets" / "panel.bin").as_posix()), encoding="utf-8")
+            self.assertEqual(load_scene(self.view).mesh, scene.mesh)
+
     def test_geometry_reused_when_light_changes(self):
         lit = load_scene(self.view)
         self.view.write_text(VIEW, encoding="utf-8")

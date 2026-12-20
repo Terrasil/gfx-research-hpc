@@ -4,51 +4,34 @@ from __future__ import annotations
 
 import hashlib
 import os
-import subprocess
 import sys
 import time
 from contextlib import ExitStack
 from dataclasses import dataclass
 
-from hiphpclib.energy import create_meter
-from hiphpclib.planning import partition as partition
+from hiphpclib import NativeProcess
 
 from .build import binary
 from .config import ALGORITHMS, SCENES, Candidate, Device, Frame, Plan
+from .energy import create_meter
 from .images import PIXEL_BYTES
+from .planning import partition as partition
 from .scenes import MeshSource
 
 
-class Worker:
+class Worker(NativeProcess):
     def __init__(self, device: Device):
         self.device = device
         path = binary(device.backend)
         if not path.is_file():
-            raise RuntimeError(f"Missing worker. Run python run.py build {device.backend}")
-        self.process = subprocess.Popen(
-            [str(path), str(device.index)],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-        )
-        self.input = self.process.stdin
-        self.output = self.process.stdout
+            raise RuntimeError(f"Missing worker. Run python -m gfxhpc build {device.backend}")
+        super().__init__([path, str(device.index)], shutdown=b"quit\n")
         try:
             self.description = self.response("READY 3 ")
             self.mesh_hash = None
         except BaseException:
             self.close()
             raise
-
-    def close(self) -> None:
-        if self.process.poll() is None:
-            try:
-                self.send("quit")
-                self.process.wait(timeout=3)
-            except (OSError, subprocess.TimeoutExpired):
-                self.process.kill()
-                self.process.wait()
-        self.input.close()
-        self.output.close()
 
     def send(self, command: str) -> None:
         self.input.write((command + "\n").encode("ascii"))
@@ -179,7 +162,12 @@ class Pool(ExitStack):
             )
             requested = " ".join(str(rows[index]) for index in positions)
             header = " ".join(map(str, fields))
-            worker.send(f"prepare {header} {requested}{geometry}")
+            # Old workers must fail explicitly on nonzero offsets. An optional
+            # trailing field could be ignored and silently repeat sample zero.
+            command = "prepare"
+            if candidate.sample_offset:
+                command = f"prepare_range {candidate.sample_offset}"
+            worker.send(f"{command} {header} {requested}{geometry}")
             worker.response("OK")
             self.active.append((worker, positions))
 

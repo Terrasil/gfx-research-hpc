@@ -38,7 +38,8 @@ struct Job {
     std::vector<Pixel> pixels;
 };
 
-inline Job read_job(std::istream& input, const render_detail::SceneView& mesh) {
+inline Job read_job(std::istream& input, const render_detail::SceneView& mesh,
+                    int sample_offset = 0) {
     Job job;
     auto& s = job.settings;
     int count = 0;
@@ -47,7 +48,12 @@ inline Job read_job(std::istream& input, const render_detail::SceneView& mesh) {
     require(!input.fail() && s.width > 0 && s.width <= 16384 &&
                 s.height > 0 && s.height <= 16384 && count > 0 && count <= s.height,
             "Invalid image size");
-    require(s.samples >= 1 && s.samples <= 1048576 && s.depth >= 1 && s.depth <= 64 &&
+    constexpr int sample_limit = 1048576;
+    require(sample_offset >= 0 && sample_offset < sample_limit &&
+                s.samples >= 1 && s.samples <= sample_limit - sample_offset,
+            "Invalid sample range");
+    s.sample_offset = sample_offset;
+    require(s.depth >= 1 && s.depth <= 64 &&
                 s.scene >= 0 && s.scene <= render_detail::mesh_scene &&
                 s.algorithm >= 0 && s.algorithm <= 1,
             "Invalid renderer parameters");
@@ -104,8 +110,13 @@ int serve(int argc, char** argv) {
                 rendered = false;
                 mesh = backend.load_mesh(std::cin, count);
                 std::cout << "OK" << std::endl;
-            } else if (command == "prepare") {
-                job = read_job(input, mesh);
+            } else if (command == "prepare" || command == "prepare_range") {
+                int sample_offset = 0;
+                if (command == "prepare_range") {
+                    input >> sample_offset;
+                    require(!input.fail(), "Expected a sample offset");
+                }
+                job = read_job(input, mesh, sample_offset);
                 backend.prepare(job);
                 rendered = false;
                 std::cout << "OK" << std::endl;

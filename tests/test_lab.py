@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from hiphpclib.energy import Counter, Meter
+from gfxhpc.energy import Counter, Meter
 
 from gfxhpc.build import ROOT, binary
 from gfxhpc.calibrate import weights

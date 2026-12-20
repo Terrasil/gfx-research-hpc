@@ -10,9 +10,9 @@ from itertools import product
 from pathlib import Path
 
 from hiphpclib.native import BACKENDS
-from hiphpclib.planning import Device as Device
-from hiphpclib.planning import Plan as Plan
 
+from .planning import Device as Device
+from .planning import Plan as Plan
 from .scenes import Scene, load_scene
 
 SCENES = ("open", "cluster", "corridor")
@@ -27,6 +27,11 @@ class Candidate:
     samples: int
     depth: int
     plan: Plan
+    sample_offset: int = 0
+
+    def __post_init__(self) -> None:
+        checked_int(self.samples, "samples", 1048576)
+        checked_int(self.sample_offset, "sample_offset", 1048576 - self.samples, 0)
 
 
 @dataclass(frozen=True)
@@ -187,9 +192,13 @@ def _cluster(data: dict) -> Cluster:
 
 def sources_by_rank(config: Experiment) -> dict[int, list[str]]:
     """Split domain labels before opening local counters, including idle ranks."""
-    size = config.cluster.size
+    return split_sources(config.cluster.size, config.measurement.sources)
+
+
+def split_sources(size: int, labels: tuple[str, ...]) -> dict[int, list[str]]:
+    """Require complete, disjoint counter labels when metering distributed work."""
     groups = {rank: [] for rank in range(size)}
-    for source in config.measurement.sources:
+    for source in labels:
         rank = 0
         local = source
         if size > 1:
@@ -206,7 +215,7 @@ def sources_by_rank(config: Experiment) -> dict[int, list[str]]:
         groups[rank].append(local)
 
     for rank, sources in groups.items():
-        if config.measurement.sources and not sources:
+        if labels and not sources:
             raise ValueError(f"Missing energy sources for rank {rank}")
         if len(sources) > 1 and any(spec.startswith("wall:") for spec in sources):
             raise ValueError(f"Wall energy must be measured separately on rank {rank}")

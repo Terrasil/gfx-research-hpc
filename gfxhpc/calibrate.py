@@ -6,7 +6,7 @@ import random
 from dataclasses import replace
 from statistics import median
 
-from hiphpclib.planning import weights as weights
+from .planning import weights as weights
 
 from .config import Candidate, Experiment, Plan
 from .execution import Session, pool_for

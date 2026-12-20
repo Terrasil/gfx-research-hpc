@@ -43,7 +43,7 @@ def add_render_command(commands) -> None:
 def arguments(distributed: bool) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="GFX Research HPC | distributed computing, rendering and experiments",
-        prog="python -m gfxhpc.mpi" if distributed else "python run.py",
+        prog="python -m gfxhpc.mpi" if distributed else "python -m gfxhpc",
     )
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("doctor", help="Probe workers and read-only energy sources")
@@ -168,7 +168,7 @@ def main(session: Session | None = None) -> int:
     elif args.action == "calibrate":
         print_json(calibrate(load_config(args.config), session=session))
     elif args.action == "study":
-        from study import study
+        from gfxhpc.study import study
 
         config = load_config(args.config)
         study(config, args.source, args.seeds or [config.workload.seed], args.out, session=session)

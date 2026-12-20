@@ -1,2 +1,0 @@
-phase,id,round,seed,rows,batch,prepare_ms,elapsed_ms,batch_ms,batch_j,domains_j,collect_ms,remote_bytes,worker_ms,row_counts,sha256
-output,c008,1,2654436283,27,1,1347.112161,1579.466336,232.220684,,{},,,{'r0/cpu:0': 232.002396},{'r0/cpu:0': 27},2abfde28ea66787a72e2f40cd37530b29773fe6946ab7e3555ac89b6755adaee

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,7 @@ else:
     from fetch import SOURCES, fetch
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
+ASSETS = Path(os.environ.get("GFXHPC_ASSETS", ROOT / "assets")).resolve()
 CONVERTER = Path(__file__).with_name("blender_mesh.py").resolve()
 
 

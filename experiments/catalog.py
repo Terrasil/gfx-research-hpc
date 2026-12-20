@@ -5,10 +5,9 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from gfxhpc.scenes import Scene, load_scene
+from gfxhpc.scenes import ASSETS, Scene, load_scene
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
 
 
 @dataclass(frozen=True)
@@ -47,7 +46,7 @@ def load_view(name: str) -> Scene:
     if view.family == "subway":
         if not view.path.is_file():
             raise ValueError(
-                "Missing Subway. Import a licensed model as described in docs/subway.md"
+                "Missing Subway. Set GFXHPC_ASSETS or import the model with python -m tools.prepare."
             )
         from tools.subway import verify
 

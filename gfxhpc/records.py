@@ -76,7 +76,7 @@ def source_hashes() -> dict:
         for path in (ROOT / directory).rglob("*")
         if path.suffix in {".py", ".cpp", ".hpp", ".cu"}
     ]
-    files.extend([ROOT / "CMakeLists.txt", ROOT / "run.py", ROOT / "study.py"])
+    files.append(ROOT / "CMakeLists.txt")
     code = {
         path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(files)

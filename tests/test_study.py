@@ -8,7 +8,7 @@ from pathlib import Path
 
 from gfxhpc.build import ROOT
 from gfxhpc.config import load_config
-from study import study
+from gfxhpc.study import study
 
 
 class StudyTests(unittest.TestCase):

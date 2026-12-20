@@ -4,11 +4,25 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import struct
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = Path(os.environ.get("GFXHPC_ASSETS", ROOT / "assets")).resolve()
+
+
+def _asset_path(path: Path) -> Path:
+    """Relocate project asset references while preserving user-supplied scene paths."""
+    path = path.resolve()
+    default = ROOT / "assets"
+    if path.is_relative_to(default):
+        return ASSETS / path.relative_to(default)
+    return path
+
 
 Vector = tuple[float, float, float]
 Triangle = tuple[Vector, Vector, Vector]
@@ -25,14 +39,10 @@ class MeshSource:
 
     def local_path(self) -> Path:
         # Project-relative paths permit distinct deployment roots on MPI nodes.
-        from .build import ROOT
-
         return ROOT / self.location
 
     @classmethod
     def resolve(cls, path: Path) -> MeshSource:
-        from .build import ROOT
-
         path = path.resolve()
         if not path.is_file():
             raise ValueError(f"Missing mesh {path}. Run python tools/prepare.py {path.stem}.")
@@ -248,7 +258,7 @@ def _lights(data: dict) -> str:
 
 def load_scene(path: Path) -> Scene:
     """Load assets once. Peers need neither a shared filesystem nor an OBJ reader."""
-    path = Path(path)
+    path = _asset_path(Path(path))
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     except OSError as error:
@@ -258,7 +268,7 @@ def load_scene(path: Path) -> Scene:
         name = data["cache"]
         if not isinstance(name, str) or Path(name).suffix != ".bin":
             raise ValueError("cache must identify a binary .bin geometry file")
-        mesh = MeshSource.resolve(path.parent / name)
+        mesh = MeshSource.resolve(_asset_path(path.parent / name))
         camera = _camera(data["camera"])
         sky = _sky(data)
         payload = f"{camera} {sky} {_lights(data)}"

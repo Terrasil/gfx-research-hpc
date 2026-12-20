@@ -50,7 +50,7 @@ albedo = [0.1, 0.4, 0.8]
             distributed = root / "mpi.rgb32f"
             args = ["render", str(scene), "--width", "23", "--height", "13", "--samples", "8"]
             subprocess.run(
-                [sys.executable, "run.py", *args, "--out", str(local)],
+                [sys.executable, "-m", "gfxhpc", *args, "--out", str(local)],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,

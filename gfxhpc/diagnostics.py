@@ -2,7 +2,7 @@
 
 import subprocess
 
-from hiphpclib.energy import discover
+from .energy import discover
 
 from .build import BACKENDS, binary
 from .records import machine

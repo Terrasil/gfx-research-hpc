@@ -11,3 +11,9 @@ deploy/hosts
 assets/
 *.mesh
 *.mesh.json
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/

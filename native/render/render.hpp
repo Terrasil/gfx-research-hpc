@@ -22,6 +22,7 @@ struct Settings {
     int algorithm;
     unsigned seed;
     render_detail::SceneView custom{};
+    int sample_offset = 0;
 };
 
 namespace render_detail {
@@ -137,7 +138,7 @@ GFXHPC_RENDER_INLINE Pixel render_pixel(const Settings& settings, int x, int y) 
     Vec3 sum{};
 
     for (int sample = 0; sample < settings.samples; ++sample) {
-        Sampler rng = sample_path(key, sample);
+        Sampler rng = sample_path(key, settings.sample_offset + sample);
         const Ray ray = camera.primary_ray(rng);
         const Vec3 value = settings.algorithm == 0
             ? ambient_visibility(ray, settings.scene, rng, custom)

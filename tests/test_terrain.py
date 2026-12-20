@@ -7,7 +7,7 @@ HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 if HAS_NUMPY:
     import numpy as np
 
-    from examples.terrain import exchange, generated, load_heights, row_layout, step
+    from experiments.terrain import exchange, generated, load_heights, row_layout, step
 
 
 @unittest.skipUnless(HAS_NUMPY, "Terrain simulation requires NumPy")

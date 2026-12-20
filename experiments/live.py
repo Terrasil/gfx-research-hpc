@@ -10,7 +10,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from hiphpclib import create_meter
+from gfxhpc.energy import create_meter
 from hiphpclib.mpi import launch
 
 from gfxhpc.cluster import MpiSession

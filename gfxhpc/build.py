@@ -13,7 +13,7 @@ from hiphpclib.native import BACKENDS as BACKENDS
 from hiphpclib.native import compile_backend
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build"
+BUILD = Path(os.environ.get("GFXHPC_BUILD_DIR", ROOT / "build")).resolve()
 BIN = BUILD / "bin"
 
 
@@ -29,9 +29,9 @@ def compile_worker(target: str, arch: str | None = None) -> None:
         if arch:
             raise ValueError("--arch applies to GPU builds only")
         if shutil.which("cmake"):
-            configure = ["cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release"]
+            configure = ["cmake", "-S", ".", "-B", str(BUILD), "-DCMAKE_BUILD_TYPE=Release"]
             subprocess.run(configure, cwd=ROOT, check=True)
-            command = ["cmake", "--build", "build", "--config", "Release", "--parallel"]
+            command = ["cmake", "--build", str(BUILD), "--config", "Release", "--parallel"]
             subprocess.run(command, cwd=ROOT, env=env, check=True)
         else:
             command = compile_backend(ROOT / "native/cpu.cpp", binary(target), target)
